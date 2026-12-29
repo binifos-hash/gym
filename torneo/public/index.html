@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Torneo di Capodanno</title>
-<meta name="theme-color" content="#0e4534">
+<meta name="theme-color" content="#ffd034">
 <link rel="icon" href="icona.svg" type="image/svg+xml">
 <link rel="stylesheet" href="stile.css">
 </head>
@@ -17,14 +17,15 @@
   <div class="colonne" id="colonne">
     <section aria-label="Classifica">
       <p class="vuoto" id="vuoto">Carico i punteggi…</p>
-      <ol id="classifica"></ol>
+      <ol class="podio" id="podio"></ol>
+      <ol class="lista" id="classifica"></ol>
     </section>
-    <aside class="lato" id="lato" hidden>
+    <aside class="lato carta" id="lato" hidden>
       <h2>Ultimi punti</h2>
       <ul class="ultimi" id="ultimi"></ul>
     </aside>
   </div>
-  <section class="sezione" id="dettaglio" hidden>
+  <section class="sezione carta" id="dettaglio" hidden>
     <h2>Gioco per gioco</h2>
     <div class="scorri" tabindex="0" role="region" aria-label="Punti per gioco"><table id="tabella"></table></div>
   </section>

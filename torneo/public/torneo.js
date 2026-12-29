@@ -115,6 +115,7 @@ const operazioni = {
   'punti.azzera'(s) {
     return { ...s, movimenti: [] };
   },
+  'torneo.svuota': () => statoVuoto(),
 };
 
 export function applica(stato, op, ora = Date.now()) {

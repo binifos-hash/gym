@@ -1,5 +1,5 @@
 import { applica, classifica, ErroreTorneo, statoVuoto } from './torneo.js';
-import { conSegno, el, numero, orario } from './comune.js';
+import { conSegno, el, faccia, numero, orario } from './comune.js';
 
 const $ = (id) => document.getElementById(id);
 const nuovoId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -149,10 +149,10 @@ function disegnaPunti() {
   dove.replaceChildren(
     el('h2', {}, 'A che gioco state giocando?'),
     el('div', { class: 'scelta' }, ...stato.giochi.map((x) => el('button', { 'aria-pressed': String(x.id === gioco), onclick: () => { gioco = x.id; disegna(); } }, x.nome))),
-    ...stato.persone.map((p) => {
+    ...stato.persone.map((p, i) => {
       const r = righe.get(p.id);
       return el('div', { class: 'voce' },
-        el('div', { class: 'capo' }, el('b', { class: 'taglia' }, p.nome), el('span', { class: 'nota num' }, `${numero(r.perGioco[gioco] || 0)} qui, ${numero(r.totale)} in tutto`)),
+        el('div', { class: 'capo' }, faccia(i), el('div', {}, el('b', { class: 'taglia' }, p.nome), el('span', { class: 'nota' }, `${numero(r.perGioco[gioco] || 0)} qui, ${numero(r.totale)} in tutto`))),
         el('div', { class: 'tasti' },
           ...g.valori.map((v) => el('button', { class: 'bottone', 'aria-label': `${conSegno(v)} a ${p.nome}`, onclick: () => assegna(p, v) }, conSegno(v))),
           el('button', { class: 'bottone altro', 'aria-label': `Altri punti a ${p.nome}`, onclick: () => altriPunti(p) }, 'Altro')));
@@ -164,15 +164,16 @@ function disegnaPunti() {
 // ── Persone, giochi, storico ──────────────────
 function disegnaPersone() {
   const righe = new Map(classifica(stato).map((r) => [r.id, r]));
-  $('elencoPersone').replaceChildren(...stato.persone.map((p) => el('div', { class: 'riga' },
-    el('div', {}, el('b', {}, p.nome), el('div', { class: 'nota' }, plurale(righe.get(p.id).totale))),
+  $('elencoPersone').replaceChildren(...stato.persone.map((p, i) => el('div', { class: 'riga' },
+    faccia(i),
+    el('div', { class: 'chi' }, el('b', {}, p.nome), el('div', { class: 'nota' }, plurale(righe.get(p.id).totale))),
     el('button', { class: 'bottone', 'aria-label': `Rinomina ${p.nome}`, onclick: () => finestra('Rinomina', [campo('nome', 'Nome', p.nome, { maxlength: 30 })], 'Salva', (f) => ({ tipo: 'persona.rinomina', id: p.id, nome: f.get('nome') })) }, 'Rinomina'),
     el('button', { class: 'bottone', 'aria-label': `Togli ${p.nome}`, onclick: () => finestra(`Togliere ${p.nome}?`, [el('p', {}, 'Spariscono anche tutti i suoi punti. Non si può annullare.')], 'Togli', () => ({ tipo: 'persona.togli', id: p.id }), true) }, 'Togli'))));
 }
 
 function disegnaGiochi() {
   $('elencoGiochi').replaceChildren(...stato.giochi.map((g) => el('div', { class: 'riga' },
-    el('div', {}, el('b', {}, g.nome), el('div', { class: 'nota num' }, g.valori.map(conSegno).join('  '))),
+    el('div', { class: 'chi' }, el('b', {}, g.nome), el('div', { class: 'nota num' }, g.valori.map(conSegno).join('  '))),
     el('button', { class: 'bottone', 'aria-label': `Modifica ${g.nome}`, onclick: () => finestra('Modifica gioco', [
       campo('nome', 'Nome del gioco', g.nome, { maxlength: 30 }), campo('valori', 'Punti che può dare', g.valori.join(', ')),
       el('p', { class: 'nota' }, 'I punti già assegnati non cambiano.'),
@@ -180,15 +181,22 @@ function disegnaGiochi() {
     el('button', { class: 'bottone', 'aria-label': `Togli ${g.nome}`, onclick: () => finestra(`Togliere ${g.nome}?`, [el('p', {}, 'Spariscono anche tutti i punti presi in questo gioco. Non si può annullare.')], 'Togli', () => ({ tipo: 'gioco.togli', id: g.id }), true) }, 'Togli'))));
 }
 
+const svuota = () => el('button', { class: 'bottone', onclick: () => finestra('Cancellare tutto?', [el('p', {}, 'Spariscono persone, giochi e punti, e il torneo riparte vuoto. Non si può annullare.')], 'Cancella tutto', () => ({ tipo: 'torneo.svuota' }), true) }, 'Cancella tutto');
+
 function disegnaStorico() {
   const dove = $('storico');
-  if (!stato.movimenti.length) return dove.replaceChildren(el('p', { class: 'vuoto' }, 'Qui compaiono tutti i punti assegnati, dal più recente. Da qui puoi annullarli uno per uno.'));
+  if (!stato.movimenti.length) {
+    return dove.replaceChildren(
+      el('p', { class: 'vuoto' }, 'Qui compaiono tutti i punti assegnati, dal più recente. Da qui puoi annullarli uno per uno.'),
+      stato.persone.length || stato.giochi.length ? el('div', { class: 'zona' }, svuota()) : '',
+    );
+  }
   const nomi = new Map([...stato.persone, ...stato.giochi].map((x) => [x.id, x.nome]));
   dove.replaceChildren(
     ...stato.movimenti.toReversed().map((m) => el('div', { class: 'riga' },
-      el('div', {}, el('b', {}, `${conSegno(m.punti)} a ${nomi.get(m.persona)}`), el('div', { class: 'nota' }, `${nomi.get(m.gioco)}, ${orario(m.ora)}`)),
+      el('div', { class: 'chi' }, el('b', {}, `${conSegno(m.punti)} a ${nomi.get(m.persona)}`), el('div', { class: 'nota' }, `${nomi.get(m.gioco)}, ${orario(m.ora)}`)),
       el('button', { class: 'bottone', 'aria-label': `Annulla ${conSegno(m.punti)} a ${nomi.get(m.persona)}`, onclick: () => esegui({ tipo: 'punti.annulla', id: m.id }) }, 'Annulla'))),
-    el('div', { class: 'zona' }, el('button', { class: 'bottone', onclick: () => finestra('Azzerare tutti i punti?', [el('p', {}, 'Persone e giochi restano, i punti ripartono da zero. Non si può annullare.')], 'Azzera', () => ({ tipo: 'punti.azzera' }), true) }, 'Azzera tutti i punti')),
+    el('div', { class: 'zona' }, el('button', { class: 'bottone', onclick: () => finestra('Azzerare tutti i punti?', [el('p', {}, 'Persone e giochi restano, i punti ripartono da zero. Non si può annullare.')], 'Azzera', () => ({ tipo: 'punti.azzera' }), true) }, 'Azzera i punti'), svuota()),
   );
 }
 

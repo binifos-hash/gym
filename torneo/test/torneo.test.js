@@ -33,6 +33,10 @@ test('annulla e cancellazioni tolgono i punti giusti', () => {
   assert.deepEqual(applica(s, { tipo: 'persona.togli', id: 'a' }).movimenti.map((m) => m.id), ['3']);
 });
 
+test('svuota riporta il torneo a zero', () => {
+  assert.deepEqual(applica(fai(...base, punti('1', 'a', 'g', 10)), { tipo: 'torneo.svuota' }), statoVuoto());
+});
+
 test('rifiuta dati sbagliati', () => {
   const s = fai(...base);
   for (const op of [
