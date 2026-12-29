@@ -2,8 +2,8 @@
 
 @font-face { font-family: Titan; src: url(font/titan.woff2) format("woff2"); font-display: swap; }
 
-/* Blu pieno e schede bianche tonde: si legge anche proiettato. Il giallo solo sul
-   blu o sul viola, mai accanto al bianco, che al proiettore diventa uguale. */
+/* Fondo scuro e colorato (sfondo.js) e schede bianche tonde: si legge anche proiettato. Il giallo solo sul
+   fondo o sul viola, mai accanto al bianco, che al proiettore diventa uguale. */
 :root {
   --fondo: #2439c4;
   --giallo: #ffd034;
@@ -20,6 +20,7 @@ body {
   margin: 0; min-height: 100dvh; background: var(--fondo); color: #fff;
   font: 500 17px/1.35 Baloo, ui-rounded, system-ui, sans-serif; -webkit-text-size-adjust: 100%;
 }
+.sfondo { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; }
 h1, h2, p, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
 h1 { font-size: clamp(2.1rem, 1.4rem + 3.2vw, 4rem); font-weight: 800; line-height: .95; letter-spacing: -.02em; text-wrap: balance; }
@@ -149,7 +150,7 @@ label input { margin-top: 4px; font-weight: 500; }
 .accesso a { color: inherit; font-weight: 600; padding: 8px; }
 
 .scelta { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px; margin: 4px -4px 2px; }
-.scelta button { flex: none; border: 0; background: #1a2a99; color: #fff; border-radius: 99px; min-height: 46px; padding: 3px 20px 0; font-weight: 700; cursor: pointer; }
+.scelta button { flex: none; border: 0; background: #190f4a8c; color: #fff; border-radius: 99px; min-height: 46px; padding: 3px 20px 0; font-weight: 700; cursor: pointer; }
 .scelta button, .varianti button { transition: transform .3s cubic-bezier(.34, 1.8, .64, 1), background .25s, color .25s, border-color .25s; }
 .scelta [aria-pressed=true] { background: var(--giallo); color: var(--viola); }
 .voce { background: #fff; border-radius: 28px; padding: 12px 14px 14px; margin-bottom: 10px; }
@@ -208,7 +209,7 @@ a.bottone { display: grid; place-items: center; text-decoration: none; }
 .foglio .dove { font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; }
 @media print {
   @page { size: A4; margin: 12mm; }
-  .foglio .barra { display: none; }
+  .foglio .barra, .sfondo { display: none; }
   body { background: #fff; color: var(--viola); min-height: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .foglio { max-width: none; padding: 6mm 0 0; break-inside: avoid; }
   .foglio .titolone { font-size: 40pt; }

@@ -5,6 +5,7 @@ import {
 import {
   anima, calmo, coriandoli, MOLLA, salta, sincronizza,
 } from './moto.js';
+import { sfondo } from './sfondo.js';
 
 const $ = (id) => document.getElementById(id);
 const NOMI = { colore: 'Colore', occhi: 'Occhi', bocca: 'Bocca', extra: 'Extra' };
@@ -128,6 +129,7 @@ $('esci').addEventListener('click', async () => {
   } catch (err) { $('situazione').textContent = err.message; }
 });
 
+sfondo({ fuochi: true });
 titolone($('titolo'));
 // Arrivando dal QR il codice c'è già: niente da scrivere.
 if (codice) {

@@ -3,6 +3,9 @@ import { conSegno, el, faccia, numero, orario } from './comune.js';
 import {
   anima, bolla, MOLLA, salta, scivola, sincronizza,
 } from './moto.js';
+import { sfondo } from './sfondo.js';
+
+sfondo(); // senza fuochi: qui si lavora
 
 const $ = (id) => document.getElementById(id);
 const nuovoId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, '0')).join('');

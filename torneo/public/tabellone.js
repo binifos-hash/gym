@@ -5,6 +5,9 @@ import {
 import {
   anima, bolla, conta, coriandoli, salta, scivola, sincronizza, spunta,
 } from './moto.js';
+import { sfondo } from './sfondo.js';
+
+const cielo = sfondo({ fuochi: true });
 
 const $ = (id) => document.getElementById(id);
 const OGNI = 10_000;
@@ -152,6 +155,7 @@ function battito() {
     p.removeAttribute('aria-label');
     p.textContent = `Buon ${annoNuovo}!`;
     festa = daSvelare = true;
+    cielo.festa();
     if (stato) disegna(stato);
     return;
   }

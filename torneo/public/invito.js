@@ -1,6 +1,8 @@
 import { disegnaFaccia, titolone } from './comune.js';
+import { sfondo } from './sfondo.js';
 
 const $ = (id) => document.getElementById(id);
+sfondo({ fuochi: true });
 titolone($('titolo'));
 $('facce').append(...[
   { colore: 0, occhi: 0, bocca: 0, extra: 1 }, { colore: 1, occhi: 4, bocca: 1, extra: 0 }, { colore: 2, occhi: 2, bocca: 5, extra: 4 },
