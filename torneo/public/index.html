@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torneo di Capodanno</title>
+<meta name="theme-color" content="#0e4534">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main class="tabellone">
+  <header class="testata">
+    <h1>Torneo di Capodanno</h1>
+    <p class="attesa num" id="attesa" hidden></p>
+  </header>
+  <div class="colonne" id="colonne">
+    <section aria-label="Classifica">
+      <p class="vuoto" id="vuoto">Carico i punteggi…</p>
+      <ol id="classifica"></ol>
+    </section>
+    <aside class="lato" id="lato" hidden>
+      <h2>Ultimi punti</h2>
+      <ul class="ultimi" id="ultimi"></ul>
+    </aside>
+  </div>
+  <section class="sezione" id="dettaglio" hidden>
+    <h2>Gioco per gioco</h2>
+    <div class="scorri" tabindex="0" role="region" aria-label="Punti per gioco"><table id="tabella"></table></div>
+  </section>
+  <footer class="piede"><span id="stato" role="status"></span><a href="/gestione">Gestione</a></footer>
+</main>
+<script type="module" src="tabellone.js"></script>
+</body>
+</html>

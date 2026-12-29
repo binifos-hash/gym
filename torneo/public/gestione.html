@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gestione torneo</title>
+<meta name="theme-color" content="#0e4534">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main class="accesso" id="accesso" hidden>
+  <h1>Gestione torneo</h1>
+  <form id="modAccesso">
+    <label>Password<input type="password" name="password" autocomplete="current-password" autocapitalize="none" required></label>
+    <p class="errore" role="alert" hidden></p>
+    <button class="bottone forte">Entra</button>
+  </form>
+  <a class="nota" href="/">Torna al tabellone</a>
+</main>
+
+<main class="gestione" id="pannello" hidden>
+  <header class="barra">
+    <h1>Gestione</h1>
+    <div><a href="/">Tabellone</a><button class="testuale" id="esci">Esci</button></div>
+  </header>
+  <div class="schede" role="tablist" id="schede">
+    <button role="tab" id="s-punti" aria-controls="punti">Punti</button>
+    <button role="tab" id="s-persone" aria-controls="persone">Persone</button>
+    <button role="tab" id="s-giochi" aria-controls="giochi">Giochi</button>
+    <button role="tab" id="s-storico" aria-controls="storico">Storico</button>
+  </div>
+  <section id="punti" role="tabpanel" aria-labelledby="s-punti"></section>
+  <section id="persone" role="tabpanel" aria-labelledby="s-persone" hidden>
+    <form class="modulo" id="modPersona">
+      <label>Nome<input name="nome" placeholder="Per aggiungerne tante: Anna, Bruno, Carla" autocomplete="off" required></label>
+      <button class="bottone forte">Aggiungi</button>
+    </form>
+    <div id="elencoPersone"></div>
+  </section>
+  <section id="giochi" role="tabpanel" aria-labelledby="s-giochi" hidden>
+    <form class="modulo" id="modGioco">
+      <label>Nome del gioco<input name="nome" maxlength="30" autocomplete="off" required></label>
+      <label>Punti che può dare<input name="valori" placeholder="10, 6, 3" autocomplete="off" required></label>
+      <p class="nota">Ogni numero diventa un tasto quando assegni i punti. Per una penalità scrivi un numero negativo.</p>
+      <button class="bottone forte">Aggiungi gioco</button>
+    </form>
+    <div id="elencoGiochi"></div>
+  </section>
+  <section id="storico" role="tabpanel" aria-labelledby="s-storico" hidden></section>
+</main>
+<div class="avviso" id="avviso" role="status" hidden></div>
+<dialog id="finestra"></dialog>
+<script type="module" src="gestione.js"></script>
+</body>
+</html>
