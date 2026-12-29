@@ -2,10 +2,11 @@
 
 @font-face { font-family: Titan; src: url(font/titan.woff2) format("woff2"); font-display: swap; }
 
-/* Giallo pieno, schede bianche tonde, una faccia colorata per ogni persona. */
+/* Blu pieno e schede bianche tonde: si legge anche proiettato. Il giallo solo sul
+   blu o sul viola, mai accanto al bianco, che al proiettore diventa uguale. */
 :root {
+  --fondo: #2439c4;
   --giallo: #ffd034;
-  --giallo-chiaro: #ffe48a;
   --viola: #2c1a5e;
   --viola-2: #695a94;
   --rosa: #d81e68;
@@ -16,7 +17,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  margin: 0; min-height: 100dvh; background: var(--giallo); color: var(--viola);
+  margin: 0; min-height: 100dvh; background: var(--fondo); color: #fff;
   font: 500 17px/1.35 Baloo, ui-rounded, system-ui, sans-serif; -webkit-text-size-adjust: 100%;
 }
 h1, h2, p, ol, ul { margin: 0; padding: 0; }
@@ -24,8 +25,9 @@ ol, ul { list-style: none; }
 h1 { font-size: clamp(2.1rem, 1.4rem + 3.2vw, 4rem); font-weight: 800; line-height: .95; letter-spacing: -.02em; text-wrap: balance; }
 h2 { font-size: 1.4rem; font-weight: 700; line-height: 1.15; }
 button, input { font: inherit; color: inherit; }
-:focus-visible { outline: 4px solid #3f6bff; outline-offset: 2px; }
+:focus-visible { outline: 4px solid #ff7a1a; outline-offset: 2px; }
 .nota { color: var(--viola-2); }
+.vuoto, .posto, .carta, .modulo, .voce, .riga, .zona .bottone, .entra .azioni .bottone, .accesso form, .gradino, .bottone { color: var(--viola); }
 .vuoto { background: #fff; border-radius: 28px; padding: 24px; margin-bottom: 14px; }
 .num { font-variant-numeric: tabular-nums; }
 .taglia { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -41,7 +43,7 @@ button, input { font: inherit; color: inherit; }
 .titolone span { display: inline-block; -webkit-text-stroke: .2em var(--viola); paint-order: stroke fill; text-shadow: 0 .085em 0 var(--rosa); }
 .titolone .spazio { width: .3em; }
 .attesa { font-weight: 800; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.9rem); line-height: 1; font-variant-numeric: tabular-nums; }
-.attesa.ultimi-secondi { font-size: clamp(5rem, 22vw, 11rem); color: var(--rosa); }
+.attesa.ultimi-secondi { font-size: clamp(5rem, 22vw, 11rem); color: var(--giallo); }
 .colonne { display: grid; gap: 20px; align-items: start; }
 .colonne > * { min-width: 0; }
 @media (min-width: 960px) { .colonne.con-lato { grid-template-columns: minmax(0, 1fr) 340px; } }
@@ -101,7 +103,7 @@ th:first-child { text-align: left; position: sticky; left: 0; background: #fff; 
 tbody th { color: var(--viola); font-size: 1.1rem; }
 td { font-size: 1.1rem; }
 td:last-child { font-weight: 800; font-size: 1.25rem; }
-td.migliore span { background: var(--giallo); border-radius: 99px; padding: 3px 13px 1px; font-weight: 700; display: inline-block; }
+td.migliore span { background: var(--viola); color: #fff; border-radius: 99px; padding: 3px 13px 1px; font-weight: 700; display: inline-block; }
 .piede { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; padding: 0 8px; }
 .piede a { color: inherit; font-weight: 600; padding: 10px 0; }
 
@@ -129,6 +131,8 @@ td.migliore span { background: var(--giallo); border-radius: 99px; padding: 3px 
 .bottone:active, .scelta button:active, .avviso button:active, .varianti button:active { transform: scale(.9); transition-duration: .08s; }
 .bottone.forte { background: var(--viola); color: #fff; }
 .bottone.forte:hover { background: #43298a; }
+/* Fuori dalle schede bianche il bottone principale è giallo. */
+.barra .bottone.forte, .entra .azioni .bottone.forte, [role=tabpanel] > .bottone.forte { background: var(--giallo); color: var(--viola); }
 .bottone.pericolo { background: var(--rosa); color: #fff; }
 .bottone:disabled { opacity: .55; cursor: default; }
 input { width: 100%; min-height: 50px; padding: 8px 18px 6px; border-radius: 99px; border: 2px solid #9484c6; background: #fff; font-size: 1.05rem; }
@@ -145,9 +149,9 @@ label input { margin-top: 4px; font-weight: 500; }
 .accesso a { color: inherit; font-weight: 600; padding: 8px; }
 
 .scelta { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px; margin: 4px -4px 2px; }
-.scelta button { flex: none; border: 0; background: var(--giallo-chiaro); border-radius: 99px; min-height: 46px; padding: 3px 20px 0; font-weight: 700; cursor: pointer; }
+.scelta button { flex: none; border: 0; background: #1a2a99; color: #fff; border-radius: 99px; min-height: 46px; padding: 3px 20px 0; font-weight: 700; cursor: pointer; }
 .scelta button, .varianti button { transition: transform .3s cubic-bezier(.34, 1.8, .64, 1), background .25s, color .25s, border-color .25s; }
-.scelta [aria-pressed=true] { background: var(--viola); color: #fff; }
+.scelta [aria-pressed=true] { background: var(--giallo); color: var(--viola); }
 .voce { background: #fff; border-radius: 28px; padding: 12px 14px 14px; margin-bottom: 10px; }
 .voce .capo { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; line-height: 1.15; }
 .voce .capo > div { min-width: 0; }
@@ -164,7 +168,7 @@ label input { margin-top: 4px; font-weight: 500; }
 .zona .bottone { background: #fff; }
 @media (max-width: 460px) { .riga { gap: 6px; padding-inline: 12px 8px; } .riga .bottone { padding-inline: 11px; } }
 
-.invito { display: grid; gap: 2px; background: var(--viola); color: #fff; border-radius: 28px; padding: 14px 20px 12px; margin-bottom: 14px; text-decoration: none; line-height: 1.2; }
+.invito { display: grid; gap: 2px; background: var(--giallo); color: var(--viola); border-radius: 28px; padding: 14px 20px 12px; margin-bottom: 14px; text-decoration: none; line-height: 1.2; }
 .invito b { font-size: 1.2rem; font-weight: 700; }
 .spunta { display: flex; align-items: center; gap: 12px; min-height: 44px; }
 .spunta input { width: 24px; min-height: 24px; margin: 0; accent-color: var(--viola); flex: none; }
@@ -181,7 +185,7 @@ label input { margin-top: 4px; font-weight: 500; }
 .pezzi [aria-pressed=true] { color: #fff; }
 .varianti { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .varianti button { border: 3px solid transparent; background: var(--lilla); border-radius: 22px; padding: 16px 0 10px; cursor: pointer; display: grid; place-items: center; }
-.varianti [aria-pressed=true] { border-color: var(--viola); background: var(--giallo-chiaro); }
+.varianti [aria-pressed=true] { border-color: var(--viola); background: #cfc0ff; }
 .varianti .faccia { width: 48px; height: 48px; }
 .entra .largo { width: 100%; justify-self: stretch; min-height: 54px; font-size: 1.15rem; }
 .entra .centro { text-align: center; }
@@ -205,7 +209,7 @@ a.bottone { display: grid; place-items: center; text-decoration: none; }
 @media print {
   @page { size: A4; margin: 12mm; }
   .foglio .barra { display: none; }
-  body { background: #fff; min-height: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #fff; color: var(--viola); min-height: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .foglio { max-width: none; padding: 6mm 0 0; break-inside: avoid; }
   .foglio .titolone { font-size: 40pt; }
   .facce { margin: 14mm 0 8mm; } .facce .faccia { width: 22mm; }
@@ -234,7 +238,7 @@ dialog .fine { display: flex; justify-content: flex-end; gap: 8px; }
 
 /* ── Movimento ─────────────────────────────── */
 @view-transition { navigation: auto; }
-.bolla { position: fixed; z-index: 8; pointer-events: none; background: var(--viola); color: #fff; font-weight: 800; font-size: 1.6rem; line-height: 1; border-radius: 99px; padding: 10px 16px 7px; }
+.bolla { position: fixed; z-index: 8; pointer-events: none; background: var(--viola); color: #fff; font-weight: 800; font-size: 1.6rem; line-height: 1; border-radius: 99px; padding: 10px 16px 7px; box-shadow: 0 0 0 4px #fff; }
 .bolla.giu { background: var(--rosa); }
 /* Le lettere cadono una alla volta, poi ogni tanto passa un'onda. */
 .titolone span { animation: cade .6s cubic-bezier(.34, 1.5, .64, 1) backwards, onda 9s ease-in-out infinite; animation-delay: calc(var(--i) * 35ms), calc(3s + var(--i) * 70ms); }
