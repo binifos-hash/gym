@@ -31,8 +31,8 @@ function puntiValidi(v) {
 }
 
 function valoriValidi(v) {
-  if (!Array.isArray(v) || !v.length || v.length > 6) {
-    throw new ErroreTorneo('Indica da 1 a 6 punteggi per il gioco.');
+  if (!Array.isArray(v) || !v.length || v.length > 12) {
+    throw new ErroreTorneo('Indica da 1 a 12 punteggi per il gioco.');
   }
   return v.map(puntiValidi);
 }
