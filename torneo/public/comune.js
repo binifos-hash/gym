@@ -2,7 +2,7 @@
 export function el(tag, attributi = {}, ...figli) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attributi)) {
-    if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    if (k.startsWith('on')) e[k] = v; // come proprietà, così moto.js può passarla da un nodo all'altro
     else if (v === true) e.setAttribute(k, '');
     else if (v !== false && v != null) e.setAttribute(k, v);
   }
@@ -57,7 +57,9 @@ export const colore = (p, i) => COLORI[avatarDi(p, i).colore];
 
 export function disegnaFaccia(a) {
   const t = document.createElement('template');
-  t.innerHTML = `<svg class="faccia" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${COLORI[a.colore]}"/><g fill="${V}">${OCCHI[a.occhi]}${BOCCHE[a.bocca]}</g><g class="extra">${EXTRA[a.extra]}</g></svg>`;
+  // Gli occhi veri sbattono le palpebre, ognuno col suo ritmo; occhiali e cuori no.
+  const batte = [0, 2, 3, 7].includes(a.occhi) ? ` class="batte" style="animation-delay:-${(a.colore * 7 + a.bocca * 13 + a.extra * 5) % 50 / 10}s"` : '';
+  t.innerHTML = `<svg class="faccia" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="31" fill="${COLORI[a.colore]}"/><g fill="${V}"><g${batte}>${OCCHI[a.occhi]}</g>${BOCCHE[a.bocca]}</g><g class="extra">${EXTRA[a.extra]}</g></svg>`;
   return t.content.firstChild;
 }
 export const faccia = (p, i) => disegnaFaccia(avatarDi(p, i));
@@ -66,7 +68,7 @@ export const faccia = (p, i) => disegnaFaccia(avatarDi(p, i));
 export function titolone(h) {
   h.replaceChildren(...[...h.textContent].map((l, i) => (l === ' '
     ? el('span', { class: 'spazio' })
-    : el('span', { style: `transform:translateY(${[0, -.05, .03, -.03, .04][i % 5]}em) rotate(${[-4, 3, -2, 4, -3, 2, 3][i % 7]}deg)` }, l))));
+    : el('span', { style: `--i:${i};transform:translateY(${[0, -.05, .03, -.03, .04][i % 5]}em) rotate(${[-4, 3, -2, 4, -3, 2, 3][i % 7]}deg)` }, l))));
 }
 
 // Chi sono, per evidenziarmi in classifica. L'accesso vero è nel cookie.

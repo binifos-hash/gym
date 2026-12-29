@@ -1,5 +1,8 @@
 import { applica, classifica, ErroreTorneo, statoVuoto } from './torneo.js';
 import { conSegno, el, faccia, numero, orario } from './comune.js';
+import {
+  anima, bolla, MOLLA, salta, scivola, sincronizza,
+} from './moto.js';
 
 const $ = (id) => document.getElementById(id);
 const nuovoId = () => Array.from(crypto.getRandomValues(new Uint8Array(9)), (b) => b.toString(16).padStart(2, '0')).join('');
@@ -82,10 +85,17 @@ async function ricarica() {
 let timerAvviso;
 function avvisa(testo, bottone, fisso) {
   clearTimeout(timerAvviso);
+  for (const a of $('avviso').getAnimations()) a.finish();
   $('avviso').replaceChildren(el('span', {}, testo), bottone
     ? el('button', { onclick: () => { $('avviso').hidden = true; bottone.azione(); } }, bottone.testo) : '');
   $('avviso').hidden = false;
-  if (!fisso) timerAvviso = setTimeout(() => { $('avviso').hidden = true; }, 5000);
+  anima($('avviso'), [{ transform: 'translate(-50%, 130%)' }, { transform: 'translate(-50%, 0)' }], { duration: 420, easing: MOLLA });
+  if (!fisso) timerAvviso = setTimeout(async () => {
+    const via = anima($('avviso'), [{ transform: 'translate(-50%, 0)' }, { transform: 'translate(-50%, 160%)' }], { duration: 260, easing: 'ease-in', fill: 'both' });
+    await via?.finished;
+    $('avviso').hidden = true;
+    via?.cancel();
+  }, 5000);
 }
 
 function finestra(titolo, contenuto, conferma, azione, pericolo) {
@@ -118,11 +128,20 @@ function leggiValori(t) {
   return [...new Set(v)];
 }
 
+// Le voci scivolano al loro posto, tranne quando si cambia scheda: lì si muove tutto insieme.
+let cambioScheda = true;
+function mostra(dove, nodi) {
+  if (cambioScheda) return sincronizza(dove, nodi);
+  scivola(() => [...dove.querySelectorAll(':scope > [data-id]')], () => sincronizza(dove, nodi));
+}
+
 // ── Punti ─────────────────────────────────────
-function assegna(persona, punti) {
+function assegna(persona, punti, tasto) {
   const id = nuovoId();
   const g = stato.giochi.find((x) => x.id === gioco);
   if (esegui({ tipo: 'punti.assegna', id, persona: persona.id, gioco: g.id, punti })) {
+    bolla(tasto, conSegno(punti), punti < 0);
+    if (punti > 0) salta(tasto.closest('.voce').querySelector('.faccia'));
     avvisa(`${conSegno(punti)} a ${persona.nome}, ${g.nome}`, { testo: 'Annulla', azione: () => esegui({ tipo: 'punti.annulla', id }) });
   }
 }
@@ -139,26 +158,24 @@ const vaiA = (scheda, testo) => el('button', { class: 'bottone forte', onclick: 
 
 function disegnaPunti() {
   const dove = $('punti');
-  if (!stato.persone.length) return dove.replaceChildren(el('p', { class: 'vuoto' }, 'Per cominciare servono le persone che giocano e almeno un gioco.'), vaiA('persone', 'Aggiungi le persone'));
-  if (!stato.giochi.length) return dove.replaceChildren(el('p', { class: 'vuoto' }, 'Le persone ci sono. Ora aggiungi il primo gioco e quanti punti può dare.'), vaiA('giochi', 'Aggiungi un gioco'));
+  if (!stato.persone.length) return mostra(dove, [el('p', { class: 'vuoto' }, 'Per cominciare servono le persone che giocano e almeno un gioco.'), vaiA('persone', 'Aggiungi le persone')]);
+  if (!stato.giochi.length) return mostra(dove, [el('p', { class: 'vuoto' }, 'Le persone ci sono. Ora aggiungi il primo gioco e quanti punti può dare.'), vaiA('giochi', 'Aggiungi un gioco')]);
   if (!stato.giochi.some((g) => g.id === gioco)) gioco = stato.giochi[0].id;
   const g = stato.giochi.find((x) => x.id === gioco);
-  const scorrimento = dove.querySelector('.scelta')?.scrollLeft || 0;
   const righe = new Map(classifica(stato).map((r) => [r.id, r]));
   // Ordine fisso di iscrizione: i tasti non si spostano sotto il dito.
-  dove.replaceChildren(
+  mostra(dove, [
     el('h2', {}, 'A che gioco state giocando?'),
     el('div', { class: 'scelta' }, ...stato.giochi.map((x) => el('button', { 'aria-pressed': String(x.id === gioco), onclick: () => { gioco = x.id; disegna(); } }, x.nome))),
     ...stato.persone.map((p, i) => {
       const r = righe.get(p.id);
-      return el('div', { class: 'voce' },
+      return el('div', { class: 'voce', 'data-id': p.id },
         el('div', { class: 'capo' }, faccia(p, i), el('div', {}, el('b', { class: 'taglia' }, p.nome), el('span', { class: 'nota' }, `${numero(r.perGioco[gioco] || 0)} qui, ${numero(r.totale)} in tutto`))),
         el('div', { class: 'tasti' },
-          ...g.valori.map((v) => el('button', { class: 'bottone', 'aria-label': `${conSegno(v)} a ${p.nome}`, onclick: () => assegna(p, v) }, conSegno(v))),
+          ...g.valori.map((v) => el('button', { class: 'bottone', 'aria-label': `${conSegno(v)} a ${p.nome}`, onclick: (e) => assegna(p, v, e.currentTarget) }, conSegno(v))),
           el('button', { class: 'bottone altro', 'aria-label': `Altri punti a ${p.nome}`, onclick: () => altriPunti(p) }, 'Altro')));
     }),
-  );
-  dove.querySelector('.scelta').scrollLeft = scorrimento;
+  ]);
 }
 
 // ── Persone, giochi, storico ──────────────────
@@ -175,7 +192,7 @@ function modificaPersona(p) {
 
 function disegnaPersone() {
   const righe = new Map(classifica(stato).map((r) => [r.id, r]));
-  $('elencoPersone').replaceChildren(...stato.persone.map((p, i) => el('div', { class: 'riga' },
+  mostra($('elencoPersone'), stato.persone.map((p, i) => el('div', { class: 'riga', 'data-id': p.id },
     faccia(p, i),
     el('div', { class: 'chi' }, el('b', {}, p.nome), el('div', { class: 'nota' }, `${plurale(righe.get(p.id).totale)}${p.registrato ? ', registrato' : ''}`)),
     el('button', { class: 'bottone', 'aria-label': `Modifica ${p.nome}`, onclick: () => modificaPersona(p) }, 'Modifica'),
@@ -183,7 +200,7 @@ function disegnaPersone() {
 }
 
 function disegnaGiochi() {
-  $('elencoGiochi').replaceChildren(...stato.giochi.map((g) => el('div', { class: 'riga' },
+  mostra($('elencoGiochi'), stato.giochi.map((g) => el('div', { class: 'riga', 'data-id': g.id },
     el('div', { class: 'chi' }, el('b', {}, g.nome), el('div', { class: 'nota num' }, g.valori.map(conSegno).join('  '))),
     el('button', { class: 'bottone', 'aria-label': `Modifica ${g.nome}`, onclick: () => finestra('Modifica gioco', [
       campo('nome', 'Nome del gioco', g.nome, { maxlength: 30 }), campo('valori', 'Punti che può dare', g.valori.join(', ')),
@@ -197,25 +214,29 @@ const svuota = () => el('button', { class: 'bottone', onclick: () => finestra('C
 function disegnaStorico() {
   const dove = $('storico');
   if (!stato.movimenti.length) {
-    return dove.replaceChildren(
+    return mostra(dove, [
       el('p', { class: 'vuoto' }, 'Qui compaiono tutti i punti assegnati, dal più recente. Da qui puoi annullarli uno per uno.'),
       stato.persone.length || stato.giochi.length ? el('div', { class: 'zona' }, svuota()) : '',
-    );
+    ]);
   }
   const nomi = new Map([...stato.persone, ...stato.giochi].map((x) => [x.id, x.nome]));
-  dove.replaceChildren(
-    ...stato.movimenti.toReversed().map((m) => el('div', { class: 'riga' },
+  mostra(dove, [
+    ...stato.movimenti.toReversed().map((m) => el('div', { class: 'riga', 'data-id': m.id },
       el('div', { class: 'chi' }, el('b', {}, `${conSegno(m.punti)} a ${nomi.get(m.persona)}`), el('div', { class: 'nota' }, `${nomi.get(m.gioco)}, ${orario(m.ora)}`)),
       el('button', { class: 'bottone', 'aria-label': `Annulla ${conSegno(m.punti)} a ${nomi.get(m.persona)}`, onclick: () => esegui({ tipo: 'punti.annulla', id: m.id }) }, 'Annulla'))),
     el('div', { class: 'zona' }, el('button', { class: 'bottone', onclick: () => finestra('Azzerare tutti i punti?', [el('p', {}, 'Persone e giochi restano, i punti ripartono da zero. Non si può annullare.')], 'Azzera', () => ({ tipo: 'punti.azzera' }), true) }, 'Azzera i punti'), svuota()),
-  );
+  ]);
 }
 
 const SCHEDE = { punti: disegnaPunti, persone: disegnaPersone, giochi: disegnaGiochi, storico: disegnaStorico };
 let scheda = 'punti';
 function apri(nome) {
+  const ordine = Object.keys(SCHEDE);
+  const verso = Math.sign(ordine.indexOf(nome) - ordine.indexOf(scheda));
   scheda = nome;
+  cambioScheda = true;
   disegna();
+  anima($(nome), [{ transform: `translateX(${verso * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
   scrollTo(0, 0);
 }
 function disegna() {
@@ -224,7 +245,9 @@ function disegna() {
     b.setAttribute('aria-selected', String(nome === scheda));
     $(nome).hidden = nome !== scheda;
   }
+  $('schede').style.setProperty('--i', Object.keys(SCHEDE).indexOf(scheda));
   SCHEDE[scheda]();
+  cambioScheda = false;
 }
 $('schede').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) apri(b.getAttribute('aria-controls')); });
 
@@ -255,6 +278,7 @@ function mostraAccesso(messaggio) {
   const p = $('modAccesso').querySelector('.errore');
   p.textContent = messaggio || '';
   p.hidden = !messaggio;
+  if (messaggio) anima($('modAccesso'), [0, -10, 9, -7, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 380 });
   $('modAccesso').password.focus();
 }
 async function entra() {

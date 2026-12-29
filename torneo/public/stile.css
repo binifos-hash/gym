@@ -58,7 +58,7 @@ button, input { font: inherit; color: inherit; }
 .p1 .testa { margin-top: clamp(34px, 6vw, 62px); }
 .p1 .faccia { animation: saltella 1.6s ease-in-out infinite; }
 @keyframes saltella { 50% { transform: rotate(-5deg); } 0%, 100% { transform: rotate(5deg); } }
-#coriandoli { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
+.coriandoli { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
 .podio .faccia { width: clamp(68px, 11vw, 116px); height: auto; margin: 0 auto 4px; }
 .podio .p1 .faccia { width: clamp(88px, 15vw, 156px); }
 .podio .nome { display: block; font-weight: 700; font-size: clamp(1.05rem, .85rem + 1vw, 1.6rem); line-height: 1.1; margin-bottom: 8px; overflow-wrap: anywhere; }
@@ -71,6 +71,7 @@ button, input { font: inherit; color: inherit; }
 .gradino span { font-weight: 600; }
 
 .lista { display: grid; gap: 8px; }
+.posto, .podio li, .riga, .voce { position: relative; }
 .posto { display: grid; grid-template-columns: 1.6em auto minmax(0, 1fr) auto; gap: 12px; align-items: center; background: #fff; border-radius: 99px; padding: 8px 26px 8px 18px; }
 .posto .pos { font-weight: 700; font-size: 1.25rem; color: var(--viola-2); text-align: center; }
 .posto .nome { font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
@@ -110,14 +111,22 @@ td.migliore span { background: var(--giallo); border-radius: 99px; padding: 3px 
 .barra h1 { font-size: 2rem; }
 .barra div { display: flex; gap: 4px; }
 .barra a, .testuale { background: none; border: 0; color: inherit; font-weight: 600; padding: 10px 8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-.schede { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--viola); border-radius: 99px; padding: 5px; margin-bottom: 16px; position: sticky; top: 8px; z-index: 2; }
+.schede { --i: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: var(--viola); border-radius: 99px; padding: 5px; margin-bottom: 16px; position: sticky; top: 8px; z-index: 2; }
 .schede button { border: 0; background: none; border-radius: 99px; min-height: 46px; padding: 2px 0 0; font-weight: 700; color: #fff; cursor: pointer; }
-.schede [aria-selected=true] { background: var(--giallo); color: var(--viola); }
+.schede button { position: relative; transition: color .25s; }
+.schede [aria-selected=true] { color: var(--viola); }
+/* La pastiglia scivola sotto la scheda scelta. */
+.schede::before, .pezzi::before { content: ""; grid-area: 1 / 1; border-radius: 99px; background: var(--giallo); transform: translateX(calc(var(--i) * (100% + var(--stacco, 0px)))); transition: transform .38s cubic-bezier(.34, 1.3, .64, 1); }
+.schede button, .pezzi button { grid-row: 1; }
+.schede button:nth-of-type(1), .pezzi button:nth-of-type(1) { grid-column: 1; }
+.schede button:nth-of-type(2), .pezzi button:nth-of-type(2) { grid-column: 2; }
+.schede button:nth-of-type(3), .pezzi button:nth-of-type(3) { grid-column: 3; }
+.schede button:nth-of-type(4), .pezzi button:nth-of-type(4) { grid-column: 4; }
 [role=tabpanel] h2 { padding-left: 6px; }
 
-.bottone { border: 0; background: var(--lilla); border-radius: 99px; min-height: 46px; padding: 3px 18px 0; font-weight: 700; cursor: pointer; transition: transform .12s; }
+.bottone { border: 0; background: var(--lilla); border-radius: 99px; min-height: 46px; padding: 3px 18px 0; font-weight: 700; cursor: pointer; transition: transform .3s cubic-bezier(.34, 1.8, .64, 1), background .2s; }
 .bottone:hover { background: #e2d8ff; }
-.bottone:active { transform: scale(.94); }
+.bottone:active, .scelta button:active, .avviso button:active, .varianti button:active { transform: scale(.9); transition-duration: .08s; }
 .bottone.forte { background: var(--viola); color: #fff; }
 .bottone.forte:hover { background: #43298a; }
 .bottone.pericolo { background: var(--rosa); color: #fff; }
@@ -137,6 +146,7 @@ label input { margin-top: 4px; font-weight: 500; }
 
 .scelta { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px; margin: 4px -4px 2px; }
 .scelta button { flex: none; border: 0; background: var(--giallo-chiaro); border-radius: 99px; min-height: 46px; padding: 3px 20px 0; font-weight: 700; cursor: pointer; }
+.scelta button, .varianti button { transition: transform .3s cubic-bezier(.34, 1.8, .64, 1), background .25s, color .25s, border-color .25s; }
 .scelta [aria-pressed=true] { background: var(--viola); color: #fff; }
 .voce { background: #fff; border-radius: 28px; padding: 12px 14px 14px; margin-bottom: 10px; }
 .voce .capo { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; line-height: 1.15; }
@@ -164,9 +174,11 @@ label input { margin-top: 4px; font-weight: 500; }
 .entra .titolone { font-size: min(7vw, 2.1rem); text-align: center; margin-bottom: 4px; }
 .entra .faccia.grande, .entra .grande .faccia { width: 148px; height: 148px; margin: 58px auto 14px; }
 .entra form { margin-top: 0; }
-.pezzi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--lilla); border-radius: 99px; padding: 4px; }
+.pezzi { --i: 0; --stacco: 4px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--lilla); border-radius: 99px; padding: 4px; }
 .pezzi button { border: 0; background: none; border-radius: 99px; min-height: 44px; padding: 2px 0 0; font-weight: 700; cursor: pointer; }
-.pezzi [aria-pressed=true] { background: var(--viola); color: #fff; }
+.pezzi::before { background: var(--viola); }
+.pezzi button { position: relative; transition: color .25s; }
+.pezzi [aria-pressed=true] { color: #fff; }
 .varianti { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .varianti button { border: 3px solid transparent; background: var(--lilla); border-radius: 22px; padding: 16px 0 10px; cursor: pointer; display: grid; place-items: center; }
 .varianti [aria-pressed=true] { border-color: var(--viola); background: var(--giallo-chiaro); }
@@ -207,8 +219,37 @@ a.bottone { display: grid; place-items: center; text-decoration: none; }
 .avviso { position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(520px, calc(100% - 24px)); background: var(--viola); color: #fff; border-radius: 32px; padding: 8px 8px 8px 22px; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 600; line-height: 1.2; z-index: 5; }
 .avviso button { border: 0; background: var(--giallo); color: var(--viola); border-radius: 99px; min-height: 44px; padding: 3px 20px 0; font-weight: 700; cursor: pointer; flex: none; }
 dialog { background: #fff; color: var(--viola); border: 0; border-radius: 32px; padding: 24px; width: min(420px, calc(100% - 28px)); }
-dialog::backdrop { background: #2c1a5eb0; }
+dialog::backdrop { background: #2c1a5eb0; opacity: 0; }
+/* Si apre con una molla e si chiude in dissolvenza. */
+dialog, dialog::backdrop { transition: opacity .2s, transform .35s cubic-bezier(.34, 1.5, .64, 1), overlay .2s allow-discrete, display .2s allow-discrete; }
+dialog { opacity: 0; transform: scale(.85); }
+dialog[open], dialog[open]::backdrop { opacity: 1; transform: none; }
+@starting-style {
+  dialog[open] { opacity: 0; transform: scale(.85); }
+  dialog[open]::backdrop { opacity: 0; }
+}
 dialog form { display: grid; gap: 16px; }
 dialog .fine { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 460px) { .posto { gap: 9px; padding: 7px 20px 7px 10px; } .carta { padding: 18px; } }
-@media (prefers-reduced-motion: reduce) { .bottone { transition: none; } .p1 .faccia { animation: none; } }
+
+/* ── Movimento ─────────────────────────────── */
+@view-transition { navigation: auto; }
+.bolla { position: fixed; z-index: 8; pointer-events: none; background: var(--viola); color: #fff; font-weight: 800; font-size: 1.6rem; line-height: 1; border-radius: 99px; padding: 10px 16px 7px; }
+.bolla.giu { background: var(--rosa); }
+/* Le lettere cadono una alla volta, poi ogni tanto passa un'onda. */
+.titolone span { animation: cade .6s cubic-bezier(.34, 1.5, .64, 1) backwards, onda 9s ease-in-out infinite; animation-delay: calc(var(--i) * 35ms), calc(3s + var(--i) * 70ms); }
+@keyframes cade { from { translate: 0 -1.8em; opacity: 0; } }
+@keyframes onda { 0%, 7%, 100% { translate: 0; } 3% { translate: 0 -.2em; } }
+.batte { transform-origin: 32px 28px; animation: batte 5s infinite; }
+@keyframes batte { 0%, 93%, 100% { transform: none; } 96.5% { transform: scaleY(.08); } }
+.posto.primo .faccia { animation: dondola 2.4s ease-in-out infinite; }
+@keyframes dondola { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; translate: 0 -3px; } }
+.accesso > img, .facce .faccia { animation: dondola 2.4s ease-in-out infinite; }
+.facce .faccia:nth-child(even) { animation-delay: -1.2s; }
+.entra .grande .faccia { animation: respira 3s ease-in-out infinite; }
+@keyframes respira { 50% { translate: 0 -6px; } }
+@media print { *, *::before { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; }
+  @view-transition { navigation: none; }
+}

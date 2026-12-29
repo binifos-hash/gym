@@ -1,7 +1,10 @@
 import { VARIANTI } from './torneo.js';
 import {
-  avatarDi, disegnaFaccia, el, numero, ricordami, titolone,
+  avatarDi, COLORI, disegnaFaccia, el, numero, ricordami, titolone,
 } from './comune.js';
+import {
+  anima, calmo, coriandoli, MOLLA, salta, sincronizza,
+} from './moto.js';
 
 const $ = (id) => document.getElementById(id);
 const NOMI = { colore: 'Colore', occhi: 'Occhi', bocca: 'Bocca', extra: 'Extra' };
@@ -32,20 +35,37 @@ function mostra(quale) {
   for (const id of ['nuovo', 'ritorno', 'profilo']) $(id).hidden = id !== quale;
   for (const e of document.querySelectorAll('.errore')) e.hidden = true;
   scrollTo(0, 0);
+  anima($(quale), [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
 }
 
 // ── Faccina ───────────────────────────────────
 function disegna() {
-  $('anteprima').replaceChildren(disegnaFaccia(avatar));
-  $('pezzi').replaceChildren(...Object.keys(VARIANTI).map((k) => el('button', {
+  sincronizza($('anteprima'), [disegnaFaccia(avatar)]);
+  $('pezzi').style.setProperty('--i', Object.keys(VARIANTI).indexOf(pezzo));
+  sincronizza($('pezzi'), Object.keys(VARIANTI).map((k) => el('button', {
     type: 'button', 'aria-pressed': String(k === pezzo), onclick: () => { pezzo = k; disegna(); },
   }, NOMI[k])));
   $('varianti').setAttribute('aria-label', NOMI[pezzo]);
-  $('varianti').replaceChildren(...Array.from({ length: VARIANTI[pezzo] }, (_, i) => el('button', {
-    type: 'button', 'aria-label': `${NOMI[pezzo]} ${i + 1}`, 'aria-pressed': String(avatar[pezzo] === i), onclick: () => { avatar = { ...avatar, [pezzo]: i }; disegna(); },
+  sincronizza($('varianti'), Array.from({ length: VARIANTI[pezzo] }, (_, i) => el('button', {
+    type: 'button', 'aria-label': `${NOMI[pezzo]} ${i + 1}`, 'aria-pressed': String(avatar[pezzo] === i), onclick: () => { avatar = { ...avatar, [pezzo]: i }; disegna(); molleggia(); },
   }, disegnaFaccia({ ...avatar, [pezzo]: i }))));
 }
-$('caso').addEventListener('click', () => { avatar = aCaso(); disegna(); });
+const molleggia = () => anima($('anteprima').firstChild, [
+  { transform: 'scale(1.14, .84)' }, { transform: 'scale(.93, 1.09)', offset: 0.4 }, { transform: 'scale(1.04, .97)', offset: 0.7 }, { transform: 'none' },
+], { duration: 480, easing: 'ease-out' });
+
+// Gira qualche faccina a vuoto prima di fermarsi, come una slot machine.
+let giro;
+$('caso').addEventListener('click', () => {
+  clearTimeout(giro);
+  let restano = calmo.matches ? 1 : 8;
+  (function gira() {
+    avatar = aCaso();
+    disegna();
+    if (--restano) giro = setTimeout(gira, 60 + (8 - restano) * 14);
+    else molleggia();
+  }());
+});
 
 // Lo stesso modulo serve per registrarsi e per cambiare faccina.
 function apriModulo() {
@@ -58,7 +78,7 @@ function apriModulo() {
   mostra('nuovo');
 }
 
-function apriProfilo(p) {
+function apriProfilo(p, nuovo) {
   io = p;
   ricordami(p.id);
   $('mia').replaceChildren(disegnaFaccia(avatarDi(p, p.indice)));
@@ -67,6 +87,10 @@ function apriProfilo(p) {
     ? `Hai ${numero(p.totale)} ${Math.abs(p.totale) === 1 ? 'punto' : 'punti'}, posto ${p.posto} su ${p.persone}.`
     : 'Sei nel torneo. Si comincia a breve!';
   mostra('profilo');
+  if (nuovo) {
+    anima($('mia').firstChild, [{ transform: 'scale(0) rotate(-200deg)' }, { transform: 'none' }], { duration: 750, easing: MOLLA });
+    coriandoli(COLORI, { quanti: 110, durata: 5, raffiche: 0.4 });
+  } else salta($('mia').firstChild, 250);
 }
 
 function gestisci(modulo, azione) {
@@ -77,11 +101,13 @@ function gestisci(modulo, azione) {
     b.disabled = true;
     errore.hidden = true;
     try {
-      apriProfilo(await azione(Object.fromEntries(new FormData(modulo))));
+      const nuovo = modulo.id === 'modulo' && !io;
+      apriProfilo(await azione(Object.fromEntries(new FormData(modulo))), nuovo);
       modulo.reset();
     } catch (err) {
       errore.textContent = err.message;
       errore.hidden = false;
+      anima(modulo, [0, -10, 9, -7, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 380 });
       if (err.campo === 'codice') { $('rigaCodice').hidden = false; modulo.codice.focus(); }
     } finally { b.disabled = false; }
   });
