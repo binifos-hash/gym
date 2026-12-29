@@ -19,9 +19,11 @@ async function leggiVersione() {
     }
   }
   // useCache: false, altrimenti la CDN può restituire punteggi vecchi.
-  const r = await get(NOME, { access: 'private', useCache: false });
+  // Senza compressione: sopra una certa dimensione la CDN comprime e trasforma
+  // l'etag in "debole" (W/"..."), che put({ ifMatch }) rifiuta sempre.
+  const r = await get(NOME, { access: 'private', useCache: false, headers: { 'accept-encoding': 'identity' } });
   if (!r) return { stato: statoVuoto(), etag: null };
-  return { stato: await new Response(r.stream).json(), etag: r.blob.etag };
+  return { stato: await new Response(r.stream).json(), etag: r.blob.etag.replace(/^W\//, '') };
 }
 
 async function scrivi(stato, etag) {
