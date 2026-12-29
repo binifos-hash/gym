@@ -11,13 +11,14 @@
 <body>
 <main class="tabellone">
   <header class="testata">
-    <h1>Torneo di Capodanno</h1>
-    <p class="attesa num" id="attesa" hidden></p>
+    <h1 class="titolone" id="titolo" aria-label="Torneo di Capodanno">Torneo di Capodanno</h1>
+    <p class="attesa" id="attesa" role="timer" aria-label="Tempo a Capodanno" hidden></p>
   </header>
   <div class="colonne" id="colonne">
     <section aria-label="Classifica">
       <p class="vuoto" id="vuoto">Carico i punteggi…</p>
-      <ol class="podio" id="podio"></ol>
+      <h2 class="campione" id="campione" hidden></h2>
+      <ol class="podio" id="podio" hidden></ol>
       <ol class="lista" id="classifica"></ol>
     </section>
     <aside class="lato carta" id="lato" hidden>

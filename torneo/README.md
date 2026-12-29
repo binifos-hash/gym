@@ -1,6 +1,7 @@
 # Torneo di Capodanno
 
 - `/` tabellone pubblico: classifica, ultimi punti, punti gioco per gioco. Si aggiorna ogni 10 secondi.
+- Allo scoccare del nuovo anno compaiono podio e campione. `/?anteprima` li mostra dopo 10 secondi, senza toccare i dati.
 - `/gestione` pannello con password: persone, giochi, punti, storico con annulla.
 
 | | |

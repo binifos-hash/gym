@@ -1,5 +1,7 @@
 @font-face { font-family: Baloo; src: url(font/baloo.woff2) format("woff2"); font-weight: 400 800; font-display: swap; }
 
+@font-face { font-family: Titan; src: url(font/titan.woff2) format("woff2"); font-display: swap; }
+
 /* Giallo pieno, schede bianche tonde, una faccia colorata per ogni persona. */
 :root {
   --giallo: #ffd034;
@@ -31,18 +33,30 @@ button, input { font: inherit; color: inherit; }
 
 /* ── Tabellone ─────────────────────────────── */
 .tabellone { max-width: 1240px; margin: 0 auto; padding: clamp(20px, 3vw, 40px) clamp(14px, 3vw, 40px) 32px; }
-.testata { display: flex; flex-wrap: wrap; gap: 14px 32px; align-items: center; justify-content: space-between; margin-bottom: clamp(16px, 2.5vw, 28px); }
-.attesa { background: var(--viola); color: #fff; border-radius: 99px; padding: 9px 22px 7px; line-height: 1.2; }
-.attesa b { font-weight: 700; }
+.testata { text-align: center; margin-bottom: clamp(16px, 2.2vw, 26px); }
+.titolone { font: 400 clamp(1.4rem, 7vw, 4.6rem)/1.15 Titan, Baloo, sans-serif; text-transform: uppercase; letter-spacing: .01em; color: #fff; white-space: nowrap; padding: .08em 0 .16em; }
+/* Contorno viola spesso e sotto uno spessore rosa, come una scritta gonfiabile. */
+.titolone span { display: inline-block; -webkit-text-stroke: .2em var(--viola); paint-order: stroke fill; text-shadow: 0 .085em 0 var(--rosa); }
+.titolone .spazio { width: .3em; }
+.attesa { font-weight: 800; font-size: clamp(1.7rem, 1.2rem + 2vw, 2.9rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.attesa.ultimi-secondi { font-size: clamp(5rem, 22vw, 11rem); color: var(--rosa); }
 .colonne { display: grid; gap: 20px; align-items: start; }
 .colonne > * { min-width: 0; }
 @media (min-width: 960px) { .colonne.con-lato { grid-template-columns: minmax(0, 1fr) 340px; } }
 
 .podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.5vw, 16px); align-items: end; margin-bottom: 20px; }
 .podio li { text-align: center; }
-.podio li:nth-child(1) { order: 2; }
-.podio li:nth-child(2) { order: 1; }
-.podio li:nth-child(3) { order: 3; }
+.podio li { grid-row: 1; }
+.podio li:nth-child(1) { grid-column: 2; }
+.podio li:nth-child(2) { grid-column: 1; }
+.podio li:nth-child(3) { grid-column: 3; }
+.campione { text-align: center; font-size: clamp(1.7rem, 1.2rem + 2.6vw, 3.2rem); font-weight: 800; line-height: 1.05; text-wrap: balance; margin: 4px 0 18px; overflow-wrap: anywhere; }
+.testa { position: relative; width: fit-content; margin: 0 auto; }
+.corona { position: absolute; left: 50%; bottom: 84%; width: 62%; margin-left: -31%; }
+.p1 .testa { margin-top: clamp(34px, 6vw, 62px); }
+.p1 .faccia { animation: saltella 1.6s ease-in-out infinite; }
+@keyframes saltella { 50% { transform: rotate(-5deg); } 0%, 100% { transform: rotate(5deg); } }
+#coriandoli { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9; }
 .podio .faccia { width: clamp(68px, 11vw, 116px); height: auto; margin: 0 auto 4px; }
 .podio .p1 .faccia { width: clamp(88px, 15vw, 156px); }
 .podio .nome { display: block; font-weight: 700; font-size: clamp(1.05rem, .85rem + 1vw, 1.6rem); line-height: 1.1; margin-bottom: 8px; overflow-wrap: anywhere; }
@@ -59,6 +73,11 @@ button, input { font: inherit; color: inherit; }
 .posto .pos { font-weight: 700; font-size: 1.25rem; color: var(--viola-2); text-align: center; }
 .posto .nome { font-size: clamp(1.15rem, 1rem + .6vw, 1.45rem); font-weight: 600; line-height: 1.1; overflow-wrap: anywhere; }
 .posto .totale { font-weight: 800; font-size: clamp(1.5rem, 1.3rem + .8vw, 2.1rem); line-height: 1; }
+.posto.primo { border-radius: 34px; padding-block: 14px; margin-bottom: 4px; }
+.posto.primo .faccia { width: clamp(64px, 8vw, 88px); height: auto; }
+.posto.primo .pos { color: inherit; font-size: 1.7rem; font-weight: 800; }
+.posto.primo .nome { font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.5rem); font-weight: 700; }
+.posto.primo .totale { font-size: clamp(2.5rem, 2rem + 2.4vw, 4.2rem); }
 
 .carta { background: #fff; border-radius: 32px; padding: 22px 24px; }
 .sezione { margin-top: 20px; }
@@ -140,4 +159,4 @@ dialog::backdrop { background: #2c1a5eb0; }
 dialog form { display: grid; gap: 16px; }
 dialog .fine { display: flex; justify-content: flex-end; gap: 8px; }
 @media (max-width: 460px) { .posto { gap: 9px; padding: 7px 20px 7px 10px; } .carta { padding: 18px; } }
-@media (prefers-reduced-motion: reduce) { .bottone { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bottone { transition: none; } .p1 .faccia { animation: none; } }
