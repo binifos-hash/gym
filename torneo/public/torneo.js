@@ -37,12 +37,30 @@ function valoriValidi(v) {
   return v.map(puntiValidi);
 }
 
-const stesso = (a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }) === 0;
+export const stessoNome = (a, b) => a.localeCompare(b, 'it', { sensitivity: 'base' }) === 0;
 
 function nomeLibero(lista, nome, id) {
-  if (lista.some((x) => x.id !== id && stesso(x.nome, nome))) {
+  if (lista.some((x) => x.id !== id && stessoNome(x.nome, nome))) {
     throw new ErroreTorneo(`"${nome}" c'è già.`);
   }
+}
+
+// Quante varianti ha ogni pezzo della faccina. I disegni sono in comune.js.
+export const VARIANTI = { colore: 12, occhi: 8, bocca: 8, extra: 6 };
+
+export function avatarValido(a) {
+  const pulito = {};
+  for (const [pezzo, quante] of Object.entries(VARIANTI)) {
+    const v = a?.[pezzo];
+    if (!Number.isInteger(v) || v < 0 || v >= quante) throw new ErroreTorneo('Faccina non valida.');
+    pulito[pezzo] = v;
+  }
+  return pulito;
+}
+
+function senzaAccesso(s, id) {
+  const { [id]: _, ...accessi } = s.accessi || {};
+  return accessi;
 }
 
 function trova(lista, id, messaggio) {
@@ -74,8 +92,18 @@ const operazioni = {
   'persona.togli'(s, o) {
     return {
       ...s,
+      accessi: senzaAccesso(s, o.id),
       persone: s.persone.filter((p) => p.id !== o.id),
       movimenti: s.movimenti.filter((m) => m.persona !== o.id),
+    };
+  },
+  // PIN dimenticato: chi si registra di nuovo con questo nome ritrova i suoi punti.
+  'persona.libera'(s, o) {
+    trova(s.persone, o.id, PERSONA);
+    return {
+      ...s,
+      accessi: senzaAccesso(s, o.id),
+      persone: s.persone.map((p) => (p.id === o.id ? { ...p, registrato: false } : p)),
     };
   },
   'gioco.aggiungi'(s, o) {

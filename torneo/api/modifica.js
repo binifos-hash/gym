@@ -1,5 +1,6 @@
 import { autenticato } from '../lib/accesso.js';
 import { aggiorna, leggi } from '../lib/archivio.js';
+import { pubblico } from '../lib/giocatori.js';
 import { applica, ErroreTorneo } from '../public/torneo.js';
 
 // Riservata a chi ha fatto l'accesso. GET: stato fresco, senza cache.
@@ -8,7 +9,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (!autenticato(req)) return res.status(401).json({ errore: 'Accesso richiesto.' });
   try {
-    if (req.method === 'GET') return res.status(200).json({ stato: await leggi(), errori: [] });
+    if (req.method === 'GET') return res.status(200).json({ stato: pubblico(await leggi()), errori: [] });
     if (req.method !== 'POST') return res.status(405).json({ errore: 'Metodo non ammesso.' });
 
     const operazioni = req.body?.operazioni;
@@ -29,7 +30,7 @@ export default async function handler(req, res) {
         }
       }, prima);
     });
-    return res.status(200).json({ stato, errori });
+    return res.status(200).json({ stato: pubblico(stato), errori });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ errore: 'Salvataggio non riuscito.' });

@@ -70,3 +70,64 @@ test('API: solo chi ha la password modifica, e le scritture insieme non si perdo
   const s = await (await fetch(`${u}torneo`)).json();
   assert.equal(classifica(s)[0].totale, 20);
 });
+
+test('le faccine disegnate corrispondono alle varianti accettate', async () => {
+  const { VARIANTI } = await import('../public/torneo.js');
+  const { COLORI, OCCHI, BOCCHE, EXTRA } = await import('../public/comune.js');
+  assert.deepEqual(VARIANTI, { colore: COLORI.length, occhi: OCCHI.length, bocca: BOCCHE.length, extra: EXTRA.length });
+});
+
+test('gli invitati: registrazione, ritorno, PIN dimenticato', async (t) => {
+  process.env.TORNEO_FILE = join(await mkdtemp(join(tmpdir(), 'torneo-')), 'torneo.json');
+  process.env.TORNEO_CODICE = 'ABCDE';
+  const { createServer } = await import('node:http');
+  const { server: vero } = await import('../server.js');
+  const server = createServer((a, b) => vero.emit('request', a, b));
+  await new Promise((r) => server.listen(0, r));
+  t.after(() => server.close());
+  const u = `http://localhost:${server.address().port}/api/`;
+  const invia = (dove, corpo, cookie = '') => fetch(u + dove, { method: 'POST', headers: { 'Content-Type': 'application/json', cookie }, body: JSON.stringify(corpo) });
+  const biscotto = (r) => r.headers.get('set-cookie').split(';')[0];
+  const avatar = { colore: 1, occhi: 2, bocca: 3, extra: 4 };
+  const reg = (extra) => invia('giocatore', { azione: 'registra', codice: 'abcde', pin: '1234', avatar, ...extra });
+
+  const capo = biscotto(await invia('accesso', { password: process.env.TORNEO_PASSWORD }));
+  await invia('modifica', { operazioni: [...base, punti('1', 'a', 'g', 10)] }, capo);
+
+  assert.equal((await fetch(`${u}invito`)).status, 401);
+  assert.equal((await (await fetch(`${u}invito`, { headers: { cookie: capo } })).json()).codice, 'ABCDE');
+  assert.equal((await reg({ nome: 'Zoe', codice: 'XXXXX' })).status, 403);
+  assert.equal((await reg({ nome: 'Zoe', pin: '12' })).status, 400);
+  assert.equal((await reg({ nome: 'Zoe', avatar: { ...avatar, extra: 99 } })).status, 400);
+
+  const zoe = await reg({ nome: 'Zoe' });
+  assert.equal(zoe.status, 200);
+  const chi = async (cookie) => (await (await fetch(`${u}giocatore`, { headers: { cookie } })).json()).profilo;
+  assert.equal((await chi(biscotto(zoe))).nome, 'Zoe');
+  assert.equal(await chi('giocatore=a.falso'), null);
+  // Il cookie di un invitato non apre la gestione.
+  assert.equal((await invia('modifica', { operazioni: base }, biscotto(zoe))).status, 401);
+
+  assert.equal((await reg({ nome: 'zoe', pin: '9999' })).status, 400);
+  assert.equal((await invia('giocatore', { azione: 'entra', nome: ' ZOE ', pin: '1234' })).status, 200);
+  assert.equal((await invia('giocatore', { azione: 'entra', nome: 'Zoe', pin: '0000' })).status, 403);
+  assert.equal((await invia('giocatore', { azione: 'entra', nome: 'Bruno', pin: 'undefined' })).status, 403);
+
+  // Anna era già in lista: registrandosi ritrova i suoi punti, senza doppioni.
+  const anna = await (await reg({ nome: 'anna' })).json();
+  assert.deepEqual([anna.profilo.id, anna.profilo.totale], ['a', 10]);
+
+  // PIN dimenticato: dopo lo sblocco ne sceglie un altro e tiene i punti.
+  await invia('modifica', { operazioni: [{ tipo: 'persona.libera', id: 'a' }] }, capo);
+  assert.equal((await invia('giocatore', { azione: 'entra', nome: 'Anna', pin: '1234' })).status, 403);
+  assert.equal((await (await reg({ nome: 'Anna', pin: '7777' })).json()).profilo.totale, 10);
+
+  // Le impronte dei PIN non escono mai.
+  for (const [dove, cookie] of [['torneo', ''], ['modifica', capo]]) {
+    assert.doesNotMatch(await (await fetch(u + dove, { headers: { cookie } })).text(), /accessi/);
+  }
+
+  // Dieci persone insieme: nessuna si perde.
+  await Promise.all(Array.from({ length: 10 }, (_, i) => reg({ nome: `Ospite ${i}` })));
+  assert.equal((await (await fetch(`${u}torneo`)).json()).persone.length, 14);
+});

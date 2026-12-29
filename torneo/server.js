@@ -7,13 +7,14 @@ import { fileURLToPath } from 'node:url';
 const RADICE = fileURLToPath(new URL('.', import.meta.url));
 process.env.TORNEO_FILE ||= join(RADICE, 'dati', 'torneo.json');
 process.env.TORNEO_PASSWORD ||= 'prova';
+process.env.TORNEO_CODICE ||= 'PROVA';
 process.env.TORNEO_SEGRETO ||= 'solo-in-locale';
 
 const TIPI = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const API = new Set(['torneo', 'accesso', 'modifica']);
+const API = new Set(['torneo', 'accesso', 'modifica', 'giocatore', 'invito']);
 
 export const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://x');

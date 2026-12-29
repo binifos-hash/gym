@@ -95,10 +95,10 @@ function finestra(titolo, contenuto, conferma, azione, pericolo) {
     onsubmit: (e) => {
       e.preventDefault();
       try {
-        const op = azione(new FormData(e.target));
-        applica(stato, op);
+        const ops = [azione(new FormData(e.target))].flat();
+        ops.reduce((s, op) => applica(s, op), stato);
         d.close();
-        esegui(op);
+        esegui(...ops);
       } catch (err) {
         if (!(err instanceof ErroreTorneo)) throw err;
         errore.textContent = err.message;
@@ -152,7 +152,7 @@ function disegnaPunti() {
     ...stato.persone.map((p, i) => {
       const r = righe.get(p.id);
       return el('div', { class: 'voce' },
-        el('div', { class: 'capo' }, faccia(i), el('div', {}, el('b', { class: 'taglia' }, p.nome), el('span', { class: 'nota' }, `${numero(r.perGioco[gioco] || 0)} qui, ${numero(r.totale)} in tutto`))),
+        el('div', { class: 'capo' }, faccia(p, i), el('div', {}, el('b', { class: 'taglia' }, p.nome), el('span', { class: 'nota' }, `${numero(r.perGioco[gioco] || 0)} qui, ${numero(r.totale)} in tutto`))),
         el('div', { class: 'tasti' },
           ...g.valori.map((v) => el('button', { class: 'bottone', 'aria-label': `${conSegno(v)} a ${p.nome}`, onclick: () => assegna(p, v) }, conSegno(v))),
           el('button', { class: 'bottone altro', 'aria-label': `Altri punti a ${p.nome}`, onclick: () => altriPunti(p) }, 'Altro')));
@@ -162,12 +162,23 @@ function disegnaPunti() {
 }
 
 // ── Persone, giochi, storico ──────────────────
+function modificaPersona(p) {
+  finestra('Modifica persona', [
+    campo('nome', 'Nome', p.nome, { maxlength: 30 }),
+    p.registrato ? el('label', { class: 'spunta' }, el('input', { type: 'checkbox', name: 'libera' }), 'Ha dimenticato il PIN') : null,
+    p.registrato ? el('p', { class: 'nota' }, 'Se lo spunti, può registrarsi di nuovo con questo nome dal QR. I punti restano.') : null,
+  ].filter(Boolean), 'Salva', (f) => [
+    { tipo: 'persona.rinomina', id: p.id, nome: f.get('nome') },
+    ...(f.get('libera') ? [{ tipo: 'persona.libera', id: p.id }] : []),
+  ]);
+}
+
 function disegnaPersone() {
   const righe = new Map(classifica(stato).map((r) => [r.id, r]));
   $('elencoPersone').replaceChildren(...stato.persone.map((p, i) => el('div', { class: 'riga' },
-    faccia(i),
-    el('div', { class: 'chi' }, el('b', {}, p.nome), el('div', { class: 'nota' }, plurale(righe.get(p.id).totale))),
-    el('button', { class: 'bottone', 'aria-label': `Rinomina ${p.nome}`, onclick: () => finestra('Rinomina', [campo('nome', 'Nome', p.nome, { maxlength: 30 })], 'Salva', (f) => ({ tipo: 'persona.rinomina', id: p.id, nome: f.get('nome') })) }, 'Rinomina'),
+    faccia(p, i),
+    el('div', { class: 'chi' }, el('b', {}, p.nome), el('div', { class: 'nota' }, `${plurale(righe.get(p.id).totale)}${p.registrato ? ', registrato' : ''}`)),
+    el('button', { class: 'bottone', 'aria-label': `Modifica ${p.nome}`, onclick: () => modificaPersona(p) }, 'Modifica'),
     el('button', { class: 'bottone', 'aria-label': `Togli ${p.nome}`, onclick: () => finestra(`Togliere ${p.nome}?`, [el('p', {}, 'Spariscono anche tutti i suoi punti. Non si può annullare.')], 'Togli', () => ({ tipo: 'persona.togli', id: p.id }), true) }, 'Togli'))));
 }
 

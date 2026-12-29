@@ -1,10 +1,14 @@
 import { classifica } from './torneo.js';
-import { COLORI, colore, conSegno, el, faccia, numero, orario } from './comune.js';
+import {
+  chiSono, COLORI, colore, conSegno, el, faccia, numero, orario, titolone,
+} from './comune.js';
 
 const $ = (id) => document.getElementById(id);
 const OGNI = 10_000;
 let ultimo = '';
 let timer;
+const io = chiSono();
+if (io) $('entra').textContent = 'Il tuo profilo';
 let stato = null;
 let festa = false;     // da mezzanotte in poi: podio e campione al posto della sola lista
 let daSvelare = false; // l'animazione del podio parte una volta sola
@@ -25,15 +29,15 @@ function disegna(s) {
   $('campione').hidden = $('podio').hidden = !sulPodio || !righe.length;
   $('campione').textContent = `${campioni.length > 1 ? 'Campioni' : 'Campione'} dell'anno: ${new Intl.ListFormat('it').format(campioni)}!`;
   $('podio').replaceChildren(...righe.slice(0, sulPodio).map((r) => el('li', { class: `p${r.posto}`, 'data-id': r.id },
-    el('div', { class: 'testa' }, faccia(indice.get(r.id)), r.posto === 1 ? corona() : null),
-    el('span', { class: 'nome' }, r.nome),
-    el('div', { class: 'gradino', style: `background:${colore(indice.get(r.id))}` }, el('b', {}, numero(r.totale)), el('span', {}, `${r.posto}º posto`)))));
+    el('div', { class: 'testa' }, faccia(r, indice.get(r.id)), r.posto === 1 ? corona() : null),
+    el('span', { class: 'nome' }, r.nome, r.id === io ? el('span', { class: 'tu' }, 'tu') : null),
+    el('div', { class: 'gradino', style: `background:${colore(r, indice.get(r.id))}` }, el('b', {}, numero(r.totale)), el('span', {}, `${r.posto}º posto`)))));
   $('classifica').replaceChildren(...righe.slice(sulPodio).map((r) => {
     const primo = iniziato && r.posto === 1;
-    return el('li', { class: `posto${primo ? ' primo' : ''}`, 'data-id': r.id, style: primo ? `background:${chiaro(colore(indice.get(r.id)))}` : null },
+    return el('li', { class: `posto${primo ? ' primo' : ''}`, 'data-id': r.id, style: primo ? `background:${chiaro(colore(r, indice.get(r.id)))}` : null },
       el('span', { class: 'pos' }, iniziato ? String(r.posto) : '–'),
-      faccia(indice.get(r.id)),
-      el('span', { class: 'nome' }, r.nome),
+      faccia(r, indice.get(r.id)),
+      el('span', { class: 'nome' }, r.nome, r.id === io ? el('span', { class: 'tu' }, 'tu') : null),
       el('span', { class: 'totale' }, numero(r.totale)));
   }));
   if (svela) {
@@ -58,7 +62,7 @@ function disegna(s) {
   $('lato').hidden = !iniziato;
   $('colonne').classList.toggle('con-lato', iniziato);
   $('ultimi').replaceChildren(...s.movimenti.slice(-6).reverse().map((m) => el('li', {},
-    faccia(indice.get(m.persona)),
+    faccia(s.persone[indice.get(m.persona)], indice.get(m.persona)),
     el('div', { class: 'taglia' }, el('b', { class: 'taglia' }, persone.get(m.persona)), el('span', { class: 'nota' }, `${giochi.get(m.gioco)}, ${orario(m.ora)}`)),
     el('span', { class: `punti${m.punti < 0 ? ' meno' : ''}` }, conSegno(m.punti)))));
 
@@ -194,9 +198,5 @@ function battito() {
 orologio = setInterval(battito, 250);
 battito();
 
-// Le lettere del titolo ballano un po', ognuna per conto suo.
-$('titolo').replaceChildren(...[...$('titolo').textContent].map((l, i) => (l === ' '
-  ? el('span', { class: 'spazio' })
-  : el('span', { style: `transform:translateY(${[0, -.05, .03, -.03, .04][i % 5]}em) rotate(${[-4, 3, -2, 4, -3, 2, 3][i % 7]}deg)` }, l))));
-
+titolone($('titolo'));
 aggiorna();

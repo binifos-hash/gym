@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invito al torneo</title>
+<meta name="theme-color" content="#ffd034">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main class="foglio" id="foglio" hidden>
+  <header class="barra"><a href="/gestione">Torna alla gestione</a><button class="bottone forte" id="stampa">Stampa</button></header>
+  <h1 class="titolone" id="titolo" aria-label="Torneo di Capodanno">Torneo di Capodanno</h1>
+  <div class="facce" id="facce"></div>
+  <h2>Inquadra, crea la tua faccina e gioca!</h2>
+  <div class="qr" id="qr" role="img" aria-label="Codice QR per registrarsi"></div>
+  <p>Il codice della festa</p>
+  <p class="codicione" id="codice"></p>
+  <p>Se il QR non va, scrivilo su</p>
+  <p class="dove" id="dove"></p>
+</main>
+<p class="foglio" id="messaggio" role="status">Un attimo…</p>
+<script type="module" src="invito.js"></script>
+</body>
+</html>
