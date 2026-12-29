@@ -4,6 +4,7 @@
   "buildCommand": null,
   "outputDirectory": "public",
   "cleanUrls": true,
+  "regions": ["fra1"],
   "functions": { "api/*.js": { "maxDuration": 15 } },
   "headers": [
     {
