@@ -194,7 +194,13 @@ label input { margin-top: 4px; font-weight: 500; }
 .saluto { text-align: center; font-size: 2.3rem; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
 .azioni { display: grid; gap: 10px; margin-top: 22px; }
 a.bottone { display: grid; place-items: center; text-decoration: none; }
-.codice { text-transform: uppercase; }
+/* Un cubetto per carattere. Il campo vero è sopra, trasparente: così incolla,
+   tastiera e lettori di schermo funzionano come sempre. */
+.cubetti { position: relative; display: flex; gap: 8px; margin-top: 6px; }
+.cubetti input { position: absolute; inset: 0; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.cubetti span { flex: 0 1 58px; height: 62px; display: grid; place-items: center; padding-top: 5px; background: var(--lilla); border: 3px solid transparent; border-radius: 18px; font-size: 1.9rem; font-weight: 800; line-height: 1; transition: background .2s, border-color .2s; }
+.cubetti .pieno { background: #cfc0ff; }
+.cubetti input:focus ~ .attivo { border-color: var(--viola); background: #fff; }
 
 /* ── Foglio da stampare ────────────────────── */
 .foglio { max-width: 640px; margin: 0 auto; padding: 24px 16px 40px; text-align: center; }

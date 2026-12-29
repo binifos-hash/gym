@@ -41,7 +41,7 @@ export default async function handler(req, res) {
       const id = entra(stato, dati);
       if (!id) {
         await attesa();
-        return res.status(403).json({ errore: 'Nome o PIN sbagliati.' });
+        return res.status(403).json({ errore: 'Nome o PIN sbagliati.', campo: 'pin' });
       }
       res.setHeader('Set-Cookie', cookieGiocatore(id));
       return res.status(200).json({ profilo: profilo(stato, id) });

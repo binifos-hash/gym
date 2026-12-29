@@ -21,9 +21,9 @@
       <button type="button" class="bottone" id="caso">Faccina a caso</button>
       <div id="dati" style="display:grid;gap:14px">
         <label>Come ti chiami?<input name="nome" maxlength="30" autocomplete="given-name" required></label>
-        <label>Scegli un PIN di 4 cifre<input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" title="Quattro cifre" required></label>
+        <label>Scegli un PIN di 4 cifre<input name="pin" data-cubetti="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" title="Quattro cifre" required></label>
         <p class="nota">Questo telefono ti riconosce da solo. Il PIN serve se cambi telefono o browser.</p>
-        <label id="rigaCodice">Codice della festa<input class="codice" name="codice" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label>
+        <label id="rigaCodice">Codice della festa<input name="codice" data-cubetti="5" pattern="[A-Z0-9]{5}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" title="Cinque lettere, scritte sotto il QR" required></label>
       </div>
       <p class="errore" role="alert" hidden></p>
       <button class="bottone forte largo" id="invia">Entra nel torneo</button>
@@ -36,7 +36,7 @@
     <form class="modulo" id="modRitorno" style="margin-top:28px">
       <h2>Bentornato! Chi sei?</h2>
       <label>Il tuo nome<input name="nome" maxlength="30" autocomplete="given-name" required></label>
-      <label>Il tuo PIN<input name="pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" title="Quattro cifre" required></label>
+      <label>Il tuo PIN<input name="pin" data-cubetti="4" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" title="Quattro cifre" required></label>
       <p class="nota">Non lo ricordi? Chiedi a chi gestisce il torneo.</p>
       <p class="errore" role="alert" hidden></p>
       <button class="bottone forte largo">Entra</button>

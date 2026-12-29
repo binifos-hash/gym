@@ -10,7 +10,8 @@ import { sfondo } from './sfondo.js';
 const $ = (id) => document.getElementById(id);
 const NOMI = { colore: 'Colore', occhi: 'Occhi', bocca: 'Bocca', extra: 'Extra' };
 const aCaso = () => Object.fromEntries(Object.entries(VARIANTI).map(([k, n]) => [k, Math.floor(Math.random() * n)]));
-const codice = decodeURIComponent(location.hash.slice(1)).trim();
+const soloCodice = (v) => v.toUpperCase().replace(/[^A-Z0-9]/g, '');
+const codice = soloCodice(location.hash.slice(1));
 
 let avatar = aCaso();
 let pezzo = 'colore';
@@ -37,6 +38,33 @@ function mostra(quale) {
   for (const e of document.querySelectorAll('.errore')) e.hidden = true;
   scrollTo(0, 0);
   anima($(quale), [{ transform: 'translateY(26px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+
+// ── Cubetti ───────────────────────────────────
+function cubetti(campo) {
+  const quanti = Number(campo.dataset.cubetti);
+  const pulisci = campo.name === 'pin' ? (v) => v.replace(/\D/g, '') : soloCodice;
+  const caselle = Array.from({ length: quanti }, () => el('span', { 'aria-hidden': 'true' }));
+  const scatola = el('div', { class: 'cubetti' });
+  campo.replaceWith(scatola);
+  scatola.append(campo, ...caselle);
+  const mostraValore = () => caselle.forEach((c, i) => {
+    const lettera = campo.value[i] || '';
+    if (lettera && c.textContent !== lettera) anima(c, [{ transform: 'scale(.7)' }, { transform: 'none' }], { duration: 300, easing: MOLLA });
+    c.textContent = lettera;
+    c.className = `${lettera ? 'pieno' : ''}${i === Math.min(campo.value.length, quanti - 1) ? ' attivo' : ''}`;
+  });
+  // Si scrive e si cancella sempre dal fondo: il cursore non si vede.
+  const inFondo = () => campo.setSelectionRange(campo.value.length, campo.value.length);
+  campo.addEventListener('input', () => {
+    campo.value = pulisci(campo.value).slice(0, quanti);
+    mostraValore();
+  });
+  campo.addEventListener('focus', inFondo);
+  campo.addEventListener('click', inFondo);
+  campo.form.addEventListener('reset', () => setTimeout(mostraValore));
+  mostraValore();
+  campo.svuota = () => { campo.value = ''; mostraValore(); };
 }
 
 // ── Faccina ───────────────────────────────────
@@ -109,7 +137,8 @@ function gestisci(modulo, azione) {
       errore.textContent = err.message;
       errore.hidden = false;
       anima(modulo, [0, -10, 9, -7, 5, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 380 });
-      if (err.campo === 'codice') { $('rigaCodice').hidden = false; modulo.codice.focus(); }
+      if (err.campo === 'pin') { modulo.pin.svuota(); modulo.pin.focus(); }
+      if (err.campo === 'codice') { $('rigaCodice').hidden = false; modulo.codice.svuota(); modulo.codice.focus(); }
     } finally { b.disabled = false; }
   });
 }
@@ -132,10 +161,11 @@ $('esci').addEventListener('click', async () => {
 sfondo({ fuochi: true });
 titolone($('titolo'));
 // Arrivando dal QR il codice c'è già: niente da scrivere.
-if (codice) {
+if (codice.length === 5) {
   $('modulo').codice.defaultValue = codice;
   $('rigaCodice').hidden = true;
 }
+document.querySelectorAll('[data-cubetti]').forEach(cubetti);
 async function avvia() {
   try {
     const p = await chiama('GET');

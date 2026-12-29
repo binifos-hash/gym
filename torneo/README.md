@@ -13,7 +13,7 @@
 | Online | progetto Vercel `torneo-capodanno`, da questa cartella: `npx vercel deploy --prod` |
 
 I dati online stanno in `torneo.json`, in un archivio Vercel Blob privato collegato al progetto.
-Variabili su Vercel: `TORNEO_PASSWORD` (l'accesso), `TORNEO_CODICE` (il codice della festa, maiuscolo), `TORNEO_SEGRETO` (firma dei cookie e dei PIN: cambiarlo scollega tutti e invalida i PIN), più quelle del Blob.
+Variabili su Vercel: `TORNEO_PASSWORD` (l'accesso), `TORNEO_CODICE` (il codice della festa, 5 lettere o cifre maiuscole), `TORNEO_SEGRETO` (firma dei cookie e dei PIN: cambiarlo scollega tutti e invalida i PIN), più quelle del Blob.
 Per cambiare password: modificare `TORNEO_PASSWORD` e ripubblicare; si scollega chi gestisce, non gli invitati.
 
 Le regole (operazioni, totali, pari merito) sono in `public/torneo.js`, usate sia dal server sia dal pannello.
