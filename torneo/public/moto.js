@@ -53,6 +53,7 @@ function adatta(v, n) {
   for (const { name } of [...v.attributes]) if (!n.hasAttribute(name)) v.removeAttribute(name);
   for (const { name, value } of n.attributes) if (v.getAttribute(name) !== value) v.setAttribute(name, value);
   v.onclick = n.onclick;
+  v.onsubmit = n.onsubmit;
   sincronizza(v, [...n.childNodes]);
   return v;
 }

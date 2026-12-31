@@ -169,6 +169,20 @@ function assegna(persona, punti, tasto) {
   }
 }
 
+// Nei giochi senza punteggi fissi il numero si scrive direttamente nella riga.
+function puntiLiberi(p) {
+  return el('form', { class: 'libero', 'data-id': `libero-${gioco}`, onsubmit: (e) => {
+    e.preventDefault();
+    const casella = e.currentTarget.punti;
+    const v = leggiValori(casella.value);
+    if (v.length !== 1) return avvisa('Scrivi un solo numero.');
+    assegna(p, v[0], casella);
+    casella.value = '';
+    casella.blur();
+  } },
+    el('input', { name: 'punti', inputmode: 'numeric', autocomplete: 'off', placeholder: 'Quanti?', 'aria-label': `Punti a ${p.nome}` }),
+    el('button', { class: 'bottone', 'aria-label': `Assegna a ${p.nome}` }, 'Assegna'));
+}
 function altriPunti(p) {
   finestra(`Punti a ${p.nome}`, [campo('punti', 'Quanti punti? Con il meno davanti li togli.', '', { placeholder: '15 oppure -5' })], 'Assegna', (f) => {
     const v = leggiValori(f.get('punti'));
@@ -196,6 +210,7 @@ function disegnaPunti() {
       return el('div', { class: 'voce', 'data-id': p.id },
         el('div', { class: 'capo' }, faccia(p, i), el('div', {}, el('b', { class: 'taglia' }, p.nome), el('span', { class: 'nota' }, `${numero(r.perGioco[gioco] || 0)} qui, ${numero(r.totale)} in tutto`))),
         el('div', { class: 'tasti' },
+          g.valori.length ? '' : puntiLiberi(p),
           ...g.valori.map((v) => el('button', { class: 'bottone', 'aria-label': `${conSegno(v)} a ${p.nome}`, onclick: (e) => assegna(p, v, e.currentTarget) }, conSegno(v))),
           el('button', { class: 'bottone altro', 'aria-label': `Altri punti a ${p.nome}`, onclick: () => altriPunti(p) }, 'Altro')));
     })),
@@ -300,7 +315,7 @@ function disegnaPersone() {
 function disegnaGiochi() {
   $('nuovaCena').hidden = Boolean(stato.cena);
   mostra($('elencoGiochi'), stato.giochi.map((g) => el('div', { class: 'riga', 'data-id': g.id },
-    el('div', { class: 'chi' }, el('b', {}, g.nome), el('div', { class: 'nota num' }, g.valori.map(conSegno).join('  '))),
+    el('div', { class: 'chi' }, el('b', {}, g.nome), el('div', { class: 'nota num' }, g.valori.map(conSegno).join('  ') || 'Punti scritti a mano')),
     el('button', { class: 'bottone', 'aria-label': `Modifica ${g.nome}`, onclick: () => finestra('Modifica gioco', [
       campo('nome', 'Nome del gioco', g.nome, { maxlength: 30 }), campo('valori', 'Punti che può dare', g.valori.join(', ')),
       el('p', { class: 'nota' }, 'I punti già assegnati non cambiano.'),

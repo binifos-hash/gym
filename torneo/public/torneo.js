@@ -31,8 +31,9 @@ function puntiValidi(v) {
 }
 
 function valoriValidi(v) {
-  if (!Array.isArray(v) || !v.length || v.length > 12) {
-    throw new ErroreTorneo('Indica da 1 a 12 punteggi per il gioco.');
+  // Nessun punteggio: il numero si scrive ogni volta.
+  if (!Array.isArray(v) || v.length > 12) {
+    throw new ErroreTorneo('Massimo 12 punteggi per gioco.');
   }
   return v.map(puntiValidi);
 }
@@ -183,6 +184,7 @@ const operazioni = {
     const nome = testo(o.nome, 'il nome del gioco', 30);
     nomeLibero(s.giochi, nome, o.id);
     const valori = valoriValidi(o.valori);
+    if (o.id === CENA && !valori.length) throw new ErroreTorneo('Indica i punti per le squadre, dalla prima alla quarta.');
     return { ...s, giochi: s.giochi.map((g) => (g.id === o.id ? { ...g, nome, valori } : g)) };
   },
   'gioco.togli'(s, o) {

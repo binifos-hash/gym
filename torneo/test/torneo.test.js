@@ -41,7 +41,7 @@ test('rifiuta dati sbagliati', () => {
   const s = fai(...base);
   for (const op of [
     { tipo: 'persona.aggiungi', id: 'z', nome: ' anna ' }, { tipo: 'persona.aggiungi', id: 'z', nome: '  ' },
-    { tipo: 'gioco.aggiungi', id: 'z', nome: 'X', valori: [] }, punti('9', 'a', 'g', 1.5), punti('9', 'a', 'g', 0),
+    { tipo: 'gioco.aggiungi', id: 'z', nome: 'X' }, punti('9', 'a', 'g', 1.5), punti('9', 'a', 'g', 0),
     punti('9', 'nessuno', 'g', 1), punti('9', 'a', 'nessuno', 1), punti('<b>', 'a', 'g', 1),
     { tipo: 'toString' }, { tipo: '__proto__' }, null,
   ]) assert.throws(() => applica(s, op), /./, JSON.stringify(op));
@@ -205,4 +205,12 @@ test('fine del torneo: proroga, chiusura a mano, riapertura', () => {
   assert.equal(s.movimenti.length, 1);
   assert.equal(applica(s, { tipo: 'punti.azzera' }).fine, 'mano');
   assert.equal(fine(s, 'mezzanotte').fine, 'mezzanotte');
+});
+
+test('gioco senza punteggi fissi', () => {
+  let s = applica(applica(statoVuoto(), { tipo: 'persona.aggiungi', id: 'a', nome: 'A' }), { tipo: 'gioco.aggiungi', id: 'n', nome: 'Nerf', valori: [] });
+  s = applica(s, { tipo: 'punti.assegna', id: 'm', persona: 'a', gioco: 'n', punti: 7 });
+  assert.equal(classifica(s)[0].totale, 7);
+  s = applica(s, { tipo: 'cena.crea' });
+  assert.throws(() => applica(s, { tipo: 'gioco.modifica', id: 'cena', nome: 'Cena', valori: [] }));
 });
