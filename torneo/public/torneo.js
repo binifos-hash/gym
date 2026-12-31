@@ -244,7 +244,15 @@ const operazioni = {
   },
   'punti.azzera'(s) {
     const cena = s.cena && { cena: { ...cenaVuota(), membri: s.cena.membri }, voti: {} };
-    return { ...s, movimenti: [], ...cena };
+    const fine = s.fine === 'finito' && { fine: 'mano' };
+    return { ...s, movimenti: [], ...cena, ...fine };
+  },
+  // Quando escono podio e campione: 'mezzanotte' (o niente), 'mano' cioè solo
+  // quando lo decide chi gestisce, 'finito' cioè adesso.
+  'torneo.fine'(s, o) {
+    if (!['mezzanotte', 'mano', 'finito'].includes(o.fine)) throw new ErroreTorneo('Richiesta non valida.');
+    if (o.fine === 'finito' && !s.movimenti.length) throw new ErroreTorneo('Prima assegna i punti: senza, non c\'è un campione.');
+    return { ...s, fine: o.fine };
   },
   'torneo.svuota': () => statoVuoto(),
 };

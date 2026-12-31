@@ -199,7 +199,27 @@ function disegnaPunti() {
           ...g.valori.map((v) => el('button', { class: 'bottone', 'aria-label': `${conSegno(v)} a ${p.nome}`, onclick: (e) => assegna(p, v, e.currentTarget) }, conSegno(v))),
           el('button', { class: 'bottone altro', 'aria-label': `Altri punti a ${p.nome}`, onclick: () => altriPunti(p) }, 'Altro')));
     })),
+    sezioneFine(),
   ]);
+}
+
+// ── Fine del torneo ───────────────────────────
+function sezioneFine() {
+  const metti = (fine) => esegui({ tipo: 'torneo.fine', fine });
+  const chiudi = () => finestra('Finire il torneo?', [
+    el('p', {}, 'Entro una ventina di secondi sul tabellone compaiono il podio e il campione dell\'anno.'),
+    el('p', {}, 'Controlla di aver assegnato tutti i punti. Se serve, poi puoi riaprirlo.'),
+  ], 'Finisci il torneo', () => ({ tipo: 'torneo.fine', fine: 'finito' }));
+  const [testo, ...tasti] = {
+    mano: ['Il torneo non scade a mezzanotte. Il podio compare solo quando lo finisci tu.',
+      el('button', { class: 'bottone forte largo', onclick: chiudi }, 'Finisci il torneo'),
+      el('button', { class: 'bottone', onclick: () => metti('mezzanotte') }, 'Fallo finire a mezzanotte')],
+    finito: ['Il torneo è finito: sul tabellone ci sono il podio e il campione.',
+      el('button', { class: 'bottone', onclick: () => metti('mano') }, 'Riapri il torneo')],
+  }[stato.fine] || ['A mezzanotte il torneo finisce da solo e compare il podio.',
+    el('button', { class: 'bottone forte largo', onclick: () => metti('mano') }, 'Proroga oltre la mezzanotte'),
+    el('button', { class: 'bottone', onclick: chiudi }, 'Finisci adesso')];
+  return el('div', { class: 'modulo fine', 'data-id': 'fine' }, el('h2', {}, 'Fine del torneo'), el('p', {}, testo), ...tasti);
 }
 
 // ── Gara di cucina ────────────────────────────

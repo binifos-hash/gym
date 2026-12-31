@@ -193,3 +193,16 @@ test('gara di cucina: pari merito', async () => {
   for (const id of 'abcd') s = votaCena(s, id, { antipasti: 4, primo: 4, secondo: 2, dolce: 1 });
   assert.deepEqual(applica(s, { tipo: 'cena.chiudi' }).cena.risultati.map((r) => r.punti), [5, 5, 2, 1]);
 });
+
+test('fine del torneo: proroga, chiusura a mano, riapertura', () => {
+  const fine = (s, f) => applica(s, { tipo: 'torneo.fine', fine: f });
+  let s = applica(applica(statoVuoto(), { tipo: 'persona.aggiungi', id: 'a', nome: 'A' }), { tipo: 'gioco.aggiungi', id: 'g', nome: 'G', valori: [1] });
+  assert.throws(() => fine(s, 'boh'));
+  assert.throws(() => fine(s, 'finito'), /punti/);
+  s = applica(fine(s, 'mano'), { tipo: 'punti.assegna', id: 'm', persona: 'a', gioco: 'g', punti: 1 });
+  assert.equal(s.fine, 'mano');
+  s = fine(s, 'finito');
+  assert.equal(s.movimenti.length, 1);
+  assert.equal(applica(s, { tipo: 'punti.azzera' }).fine, 'mano');
+  assert.equal(fine(s, 'mezzanotte').fine, 'mezzanotte');
+});

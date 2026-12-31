@@ -15,11 +15,19 @@ let ultimo = '';
 let timer;
 const io = chiSono();
 let stato = null;
-let festa = false;     // da mezzanotte in poi: podio e campione al posto della sola lista
+let passata = false;   // è scoccata la mezzanotte
+let festa = false;     // torneo finito: podio e campione al posto della sola lista
 let daSvelare = false; // l'animazione del podio parte una volta sola
 let totali = null; // punteggi già mostrati, per sapere chi ne ha presi
 
+// Finisce a mezzanotte, a meno che chi gestisce non l'abbia prorogato.
+const finito = (s) => s.fine === 'finito' || (passata && (anteprima || s.fine !== 'mano'));
+
 function disegna(s) {
+  if (finito(s) !== festa) {
+    festa = daSvelare = !festa;
+    if (festa) cielo.festa();
+  }
   const righe = classifica(s);
   const iniziato = s.movimenti.length > 0;
   const voci = () => [...$('podio').children, ...$('classifica').children];
@@ -160,7 +168,7 @@ function battito() {
     p.removeAttribute('role');
     p.removeAttribute('aria-label');
     p.textContent = `Buon ${annoNuovo}!`;
-    festa = daSvelare = true;
+    passata = true;
     cielo.festa();
     if (stato) disegna(stato);
     return;

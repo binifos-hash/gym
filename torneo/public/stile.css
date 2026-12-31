@@ -188,6 +188,8 @@ label input { margin-top: 4px; font-weight: 500; }
 .riga .bottone { padding-inline: 14px; }
 .riga .faccia { width: 42px; height: 42px; margin-left: -4px; }
 .riga b { font-weight: 700; overflow-wrap: anywhere; }
+.modulo.fine { margin-top: 28px; }
+.modulo.fine h2 { margin: 0; color: var(--viola); }
 .zona { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px; }
 .zona .bottone { background: #fff; }
 @media (max-width: 460px) { .riga { gap: 6px; padding-inline: 12px 8px; } .riga .bottone { padding-inline: 11px; } }
