@@ -106,22 +106,28 @@ td { font-size: 1.1rem; }
 td:last-child { font-weight: 800; font-size: 1.25rem; }
 td.migliore span { background: var(--viola); color: #fff; border-radius: 99px; padding: 3px 13px 1px; font-weight: 700; display: inline-block; }
 .scollegato { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--viola); color: #fff; border-radius: 99px; padding: 10px 22px 8px; font-weight: 600; z-index: 5; }
-/* Il QR per entrare: di fianco al timer sugli schermi stretti, nell'angolo su quelli larghi. */
-.testata { position: relative; }
+/* Il QR per entrare: di fianco al timer, nell'angolo sugli schermi larghi.
+   Ha 33 quadratini per lato: il lato meno i margini deve essere un multiplo di
+   33, altrimenti vengono disuguali e certi lettori non lo leggono. L'angolo
+   tondo non supera il margine, se no taglia il codice. */
+.testata { position: relative; padding-bottom: 18px; }
+.testata .attesa { min-height: 68px; display: grid; place-items: center; }
 .partecipa { position: absolute; right: 0; bottom: 0; color: #fff; text-decoration: none; font-weight: 700; line-height: 1.1; text-align: center; }
-.partecipa img { display: block; width: 72px; height: 72px; padding: 6px; background: #fff; border-radius: 12px; }
+.partecipa img { display: block; box-sizing: border-box; width: 84px; height: 84px; padding: 9px; background: #fff; border-radius: 9px; }
 .partecipa span { display: none; }
-@media (max-width: 1279px) { .testata { padding-bottom: 18px; } .testata .attesa { min-height: 60px; display: grid; place-items: center; } }
-@media (min-width: 600px) and (max-width: 1279px) { .partecipa img { width: 128px; height: 128px; padding: 9px; border-radius: 18px; } .testata .attesa { min-height: 112px; } }
-@media (min-width: 1280px) {
-  .testata { position: static; }
+@media (min-width: 600px) {
+  .partecipa img { width: 156px; height: 156px; padding: 12px; border-radius: 12px; }
+  .testata .attesa { min-height: 140px; }
+}
+@media (min-width: 1400px) {
+  .testata { position: static; padding-bottom: 0; }
+  .testata .attesa { display: block; min-height: 0; }
   .partecipa { top: 18px; right: 22px; bottom: auto; }
-  .partecipa img { width: 136px; height: 136px; padding: 10px; border-radius: 20px; }
   .partecipa span { display: block; margin-top: 6px; }
 }
 @media (min-width: 1700px) {
   .partecipa { top: 28px; right: 36px; }
-  .partecipa img { width: 250px; height: 250px; padding: 18px; border-radius: 32px; }
+  .partecipa img { width: 271px; height: 271px; padding: 20px; border-radius: 20px; }
   .partecipa span { font-size: 1.5rem; margin-top: 10px; }
 }
 
