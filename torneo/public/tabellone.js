@@ -14,7 +14,6 @@ const OGNI = 10_000;
 let ultimo = '';
 let timer;
 const io = chiSono();
-if (io) $('entra').textContent = 'Il tuo profilo';
 let stato = null;
 let festa = false;     // da mezzanotte in poi: podio e campione al posto della sola lista
 let daSvelare = false; // l'animazione del podio parte una volta sola
@@ -106,9 +105,9 @@ async function aggiorna() {
     if (!r.ok) throw new Error(r.status);
     const testo = await r.text();
     if (testo !== ultimo) { stato = JSON.parse(testo); disegna(stato); ultimo = testo; }
-    $('stato').textContent = 'Si aggiorna da solo.';
+    $('stato').hidden = true;
   } catch {
-    $('stato').textContent = 'Connessione persa, riprovo tra poco.';
+    $('stato').hidden = false;
     if (!ultimo) $('vuoto').textContent = 'Non riesco a caricare i punteggi. Riprovo tra poco.';
   }
   clearTimeout(timer);

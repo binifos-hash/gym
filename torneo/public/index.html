@@ -13,6 +13,7 @@
   <header class="testata">
     <h1 class="titolone" id="titolo" aria-label="Torneo di Capodanno">Torneo di Capodanno</h1>
     <p class="attesa" id="attesa" role="timer" aria-label="Tempo a Capodanno" hidden></p>
+    <a class="partecipa" href="/api/qr?vai" aria-label="Entra nel torneo"><img src="/api/qr" alt="Codice QR per entrare nel torneo"><span>Inquadra e gioca!</span></a>
   </header>
   <a class="banner" id="banner" href="/vota" hidden></a>
   <div class="colonne" id="colonne">
@@ -35,7 +36,7 @@
     <h2>Gara di cucina</h2>
     <ul class="ultimi" id="cenaRisultati"></ul>
   </section>
-  <footer class="piede"><span id="stato" role="status"></span><a href="/entra" id="entra">Partecipa</a><a href="/gestione">Gestione</a></footer>
+  <p class="scollegato" id="stato" role="status" hidden>Connessione persa, riprovo tra poco.</p>
 </main>
 <script type="module" src="tabellone.js"></script>
 </body>

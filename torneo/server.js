@@ -14,7 +14,7 @@ const TIPI = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2',
 };
-const API = new Set(['torneo', 'accesso', 'modifica', 'giocatore', 'invito']);
+const API = new Set(['torneo', 'accesso', 'modifica', 'giocatore', 'invito', 'qr']);
 
 export const server = createServer(async (req, res) => {
   const { pathname } = new URL(req.url, 'http://x');
