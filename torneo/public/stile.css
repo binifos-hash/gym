@@ -133,7 +133,7 @@ td.migliore span { background: var(--viola); color: #fff; border-radius: 99px; p
 .bottone.forte { background: var(--viola); color: #fff; }
 .bottone.forte:hover { background: #43298a; }
 /* Fuori dalle schede bianche il bottone principale è giallo. */
-.barra .bottone.forte, .entra .azioni .bottone.forte, [role=tabpanel] > .bottone.forte { background: var(--giallo); color: var(--viola); }
+.barra .bottone.forte, .entra .azioni .bottone.forte, #scheda > .bottone.forte, [role=tabpanel] > .bottone.forte { background: var(--giallo); color: var(--viola); }
 .bottone.pericolo { background: var(--rosa); color: #fff; }
 .bottone:disabled { opacity: .55; cursor: default; }
 input { width: 100%; min-height: 50px; padding: 8px 18px 6px; border-radius: 99px; border: 2px solid #9484c6; background: #fff; font-size: 1.05rem; }
@@ -189,7 +189,6 @@ label input { margin-top: 4px; font-weight: 500; }
 .varianti [aria-pressed=true] { border-color: var(--viola); background: #cfc0ff; }
 .varianti .faccia { width: 48px; height: 48px; }
 .entra .largo { width: 100%; justify-self: stretch; min-height: 54px; font-size: 1.15rem; }
-.entra .centro { text-align: center; }
 .entra .testuale { display: block; margin: 0 auto; min-height: 44px; }
 .saluto { text-align: center; font-size: 2.3rem; font-weight: 800; line-height: 1.05; overflow-wrap: anywhere; }
 .azioni { display: grid; gap: 10px; margin-top: 22px; }
@@ -201,6 +200,33 @@ a.bottone { display: grid; place-items: center; text-decoration: none; }
 .cubetti span { flex: 0 1 58px; height: 62px; display: grid; place-items: center; padding-top: 5px; background: var(--lilla); border: 3px solid transparent; border-radius: 18px; font-size: 1.9rem; font-weight: 800; line-height: 1; transition: background .2s, border-color .2s; }
 .cubetti .pieno { background: #cfc0ff; }
 .cubetti input:focus ~ .attivo { border-color: var(--viola); background: #fff; }
+
+/* ── Gara di cucina ────────────────────────── */
+.banner { display: grid; gap: 2px; max-width: 640px; margin: 0 auto 20px; background: var(--giallo); color: var(--viola); border-radius: 32px; padding: 16px 24px 13px; text-align: center; text-decoration: none; line-height: 1.15; animation: chiama 1.6s ease-in-out infinite; }
+.banner b { font-size: clamp(1.4rem, 1.1rem + 1.4vw, 2rem); font-weight: 800; }
+.banner.fatto { background: var(--viola); color: #fff; animation: none; }
+#profilo .banner { margin-top: 20px; }
+/* Quando c'è da votare, il voto è l'unico bottone giallo. */
+#profilo .banner:not([hidden], .fatto) ~ .azioni .bottone.forte { background: #fff; }
+@keyframes chiama { 50% { scale: 1.035; } }
+button.invito { border: 0; width: 100%; text-align: left; cursor: pointer; }
+.cena .grosso { text-align: center; font-size: 3rem; }
+.grosso { font-size: 1.5rem; font-weight: 800; line-height: 1; }
+.centro { text-align: center; }
+.modulo .largo { justify-self: stretch; min-height: 54px; font-size: 1.15rem; }
+.conti { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; line-height: 1.15; }
+.conti b { display: block; font-size: 1.7rem; font-weight: 800; }
+.portate { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.voti { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.portate button, .voti button { border: 0; background: var(--lilla); color: var(--viola); border-radius: 99px; min-height: 46px; padding: 3px 0 0; font-weight: 700; font-size: 1rem; cursor: pointer; transition: background .2s, color .2s; }
+.voti button { aspect-ratio: 1; min-height: 0; font-size: 1.4rem; font-weight: 800; }
+.portate [aria-pressed=true], .voti [aria-pressed=true] { background: var(--viola); color: #fff; }
+#scheda { display: grid; gap: 12px; }
+#scheda .errore { padding: 12px 20px; text-align: center; }
+.piatto { padding: 16px 18px 18px; }
+.piatto .capo b { font-size: 1.5rem; }
+#esito { margin-top: 48px; }
+#cambia.bottone { background: #fff; }
 
 /* ── Foglio da stampare ────────────────────── */
 .foglio { max-width: 640px; margin: 0 auto; padding: 24px 16px 40px; text-align: center; }

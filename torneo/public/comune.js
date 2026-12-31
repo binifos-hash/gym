@@ -74,3 +74,23 @@ export function titolone(h) {
 // Chi sono, per evidenziarmi in classifica. L'accesso vero è nel cookie.
 export const ricordami = (id) => { try { if (id) localStorage.setItem('io', id); else localStorage.removeItem('io'); } catch { /* navigazione privata */ } };
 export const chiSono = () => { try { return localStorage.getItem('io'); } catch { return null; } };
+
+// L'invito a votare la cena, uguale sul tabellone e nel profilo.
+export function bannerCena(dove, stato) {
+  const cena = stato?.cena;
+  const aperta = cena?.fase === 'voto';
+  const prima = !dove.hidden;
+  dove.hidden = !aperta;
+  if (!aperta) return false;
+  const io = chiSono();
+  const dentro = stato.persone.some((p) => p.id === io);
+  const votato = cena.votanti.includes(io);
+  dove.href = dentro ? '/vota' : '/entra';
+  dove.classList.toggle('fatto', votato);
+  const conto = `${cena.votanti.length} su ${stato.persone.length} hanno votato`;
+  const [titolo, sotto] = votato
+    ? ['Hai votato la cena!', `${conto}. Tocca per cambiare i voti.`]
+    : [dentro ? 'Vota per la gara di cucina!' : 'Gara di cucina: si vota!', dentro ? 'Tocca qui e dai i tuoi voti' : `Entra dal tuo telefono per votare. ${conto}.`];
+  dove.replaceChildren(el('b', {}, titolo), el('span', {}, sotto));
+  return !prima; // appena comparso
+}

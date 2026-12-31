@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vota la cena</title>
+<meta name="theme-color" content="#2439c4">
+<link rel="icon" href="icona.svg" type="image/svg+xml">
+<link rel="stylesheet" href="stile.css">
+</head>
+<body>
+<main class="entra">
+  <h1 class="titolone" id="titolo" aria-label="Gara di cucina">Gara di cucina</h1>
+  <p class="centro" id="carico" role="status">Un attimo…</p>
+
+  <form id="scheda" hidden>
+    <p class="centro" id="intro"></p>
+    <div id="piatti"></div>
+    <p class="errore carta" role="alert" id="errore" hidden></p>
+    <button class="bottone forte largo" id="invia">Invia i voti</button>
+  </form>
+
+  <section id="esito" hidden>
+    <p class="saluto" id="esitoTitolo"></p>
+    <p class="centro" id="esitoTesto"></p>
+    <div class="azioni">
+      <a class="bottone forte largo" id="esitoVai" href="/">Guarda il tabellone</a>
+      <button class="bottone largo" id="cambia" hidden>Cambia i voti</button>
+    </div>
+  </section>
+</main>
+<script type="module" src="vota.js"></script>
+</body>
+</html>

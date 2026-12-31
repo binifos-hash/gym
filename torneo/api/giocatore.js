@@ -3,9 +3,9 @@ import {
 } from '../lib/accesso.js';
 import { aggiorna, leggi } from '../lib/archivio.js';
 import {
-  cambiaFaccina, entra, profilo, registra,
+  cambiaFaccina, entra, profilo, registra, schedaCena,
 } from '../lib/giocatori.js';
-import { ErroreTorneo } from '../public/torneo.js';
+import { ErroreTorneo, votaCena } from '../public/torneo.js';
 
 const attesa = () => new Promise((r) => setTimeout(r, 1000));
 
@@ -14,7 +14,10 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
     const io = giocatore(req);
-    if (req.method === 'GET') return res.status(200).json({ profilo: io ? profilo(await leggi(), io) : null });
+    if (req.method === 'GET') {
+      const stato = io && await leggi();
+      return res.status(200).json(io ? { profilo: profilo(stato, io), cena: schedaCena(stato, io) } : { profilo: null });
+    }
     if (req.method === 'DELETE') {
       res.setHeader('Set-Cookie', cookieGiocatoreUscita());
       return res.status(200).json({ profilo: null });
@@ -50,6 +53,11 @@ export default async function handler(req, res) {
       if (!io) return res.status(401).json({ errore: 'Prima devi entrare.' });
       const stato = await aggiorna((prima) => cambiaFaccina(prima, io, dati.avatar));
       return res.status(200).json({ profilo: profilo(stato, io) });
+    }
+    if (dati.azione === 'vota') {
+      if (!io) return res.status(401).json({ errore: 'Prima devi entrare.' });
+      const stato = await aggiorna((prima) => votaCena(prima, io, dati.voti));
+      return res.status(200).json({ cena: schedaCena(stato, io) });
     }
     return res.status(400).json({ errore: 'Richiesta non valida.' });
   } catch (err) {

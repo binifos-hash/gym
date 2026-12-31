@@ -1,9 +1,9 @@
 import { VARIANTI } from './torneo.js';
 import {
-  avatarDi, COLORI, disegnaFaccia, el, numero, ricordami, titolone,
+  avatarDi, bannerCena, COLORI, disegnaFaccia, el, numero, ricordami, titolone,
 } from './comune.js';
 import {
-  anima, calmo, coriandoli, MOLLA, salta, sincronizza,
+  anima, calmo, coriandoli, MOLLA, salta, sincronizza, spunta,
 } from './moto.js';
 import { sfondo } from './sfondo.js';
 
@@ -116,11 +116,26 @@ function apriProfilo(p, nuovo) {
     ? `Hai ${numero(p.totale)} ${Math.abs(p.totale) === 1 ? 'punto' : 'punti'}, posto ${p.posto} su ${p.persone}.`
     : 'Sei nel torneo. Si comincia a breve!';
   mostra('profilo');
+  controllaCena();
   if (nuovo) {
     anima($('mia').firstChild, [{ transform: 'scale(0) rotate(-200deg)' }, { transform: 'none' }], { duration: 750, easing: MOLLA });
     coriandoli(COLORI, { quanti: 110, durata: 5, raffiche: 0.4 });
   } else salta($('mia').firstChild, 250);
 }
+
+// Finché il profilo è aperto, guarda se è partita la votazione della cena.
+let timerCena;
+async function controllaCena() {
+  clearTimeout(timerCena);
+  if (document.hidden || $('profilo').hidden) return;
+  try {
+    const r = await fetch('/api/torneo', { signal: AbortSignal.timeout(12_000) });
+    if (r.ok && bannerCena($('banner'), await r.json())) spunta($('banner'));
+  } catch { /* si riprova al giro dopo */ }
+  clearTimeout(timerCena);
+  timerCena = setTimeout(controllaCena, 10_000);
+}
+document.addEventListener('visibilitychange', controllaCena);
 
 function gestisci(modulo, azione) {
   modulo.addEventListener('submit', async (e) => {

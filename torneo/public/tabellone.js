@@ -1,6 +1,6 @@
-import { classifica } from './torneo.js';
+import { classifica, SQUADRE } from './torneo.js';
 import {
-  chiSono, COLORI, colore, conSegno, el, faccia, numero, orario, titolone,
+  bannerCena, chiSono, COLORI, colore, conSegno, el, faccia, numero, orario, titolone,
 } from './comune.js';
 import {
   anima, bolla, conta, coriandoli, salta, scivola, sincronizza, spunta,
@@ -79,6 +79,13 @@ function disegna(s) {
     el('div', { class: 'taglia' }, el('b', { class: 'taglia' }, persone.get(m.persona)), el('span', { class: 'nota' }, `${giochi.get(m.gioco)}, ${orario(m.ora)}`)),
     el('span', { class: `punti${m.punti < 0 ? ' meno' : ''}` }, conSegno(m.punti))));
   scivola(() => [...$('ultimi').children], () => sincronizza($('ultimi'), ultimi), { scaglione: 70 });
+
+  if (bannerCena($('banner'), s)) spunta($('banner'));
+  $('cena').hidden = s.cena?.fase !== 'chiusa';
+  sincronizza($('cenaRisultati'), (s.cena?.risultati || []).map((r) => el('li', { 'data-id': r.id },
+    el('span', { class: 'punti' }, `${r.posto}º`),
+    el('div', {}, el('b', {}, SQUADRE.find((q) => q.id === r.id).nome), el('span', { class: 'nota' }, s.persone.filter((p) => s.cena.membri[p.id] === r.id).map((p) => p.nome).join(', '))),
+    el('span', { class: 'punti' }, r.media.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 2 })))));
 
   $('dettaglio').hidden = !(righe.length && s.giochi.length);
   const migliori = Object.fromEntries(s.giochi.map((g) => [g.id, Math.max(0, ...righe.map((r) => r.perGioco[g.id] || 0))]));

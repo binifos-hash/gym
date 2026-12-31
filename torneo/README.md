@@ -3,6 +3,7 @@
 - `/` tabellone pubblico: classifica, ultimi punti, punti gioco per gioco. Si aggiorna ogni 10 secondi.
 - Allo scoccare del nuovo anno compaiono podio e campione. `/?anteprima` li mostra dopo 10 secondi, senza toccare i dati.
 - `/entra` registrazione degli invitati: faccina, nome, PIN di 4 cifre. Il telefono resta riconosciuto per 30 giorni.
+- `/vota` scheda di voto della gara di cucina. Compare un banner sul tabellone e nel profilo quando la votazione è aperta.
 - `/invito` foglio da stampare con QR e codice della festa (serve l'accesso alla gestione).
 - `/gestione` pannello con password: persone, giochi, punti, storico con annulla.
 

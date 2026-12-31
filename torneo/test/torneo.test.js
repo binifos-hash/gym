@@ -131,3 +131,65 @@ test('gli invitati: registrazione, ritorno, PIN dimenticato', async (t) => {
   await Promise.all(Array.from({ length: 10 }, (_, i) => reg({ nome: `Ospite ${i}` })));
   assert.equal((await (await fetch(`${u}torneo`)).json()).persone.length, 14);
 });
+
+test('gara di cucina: squadre, voto, media, punti, riapertura', async () => {
+  const { votaCena, haVotato } = await import('../public/torneo.js');
+  const { pubblico, schedaCena } = await import('../lib/giocatori.js');
+  const chi = ['a', 'b', 'c', 'd', 'e', 'f'];
+  let s = chi.reduce((x, id) => applica(x, { tipo: 'persona.aggiungi', id, nome: `P${id}` }), statoVuoto());
+  s = applica(s, { tipo: 'cena.crea' });
+  assert.equal(applica(s, { tipo: 'cena.crea' }), s);
+  const mette = (persona, squadra) => { s = applica(s, { tipo: 'cena.assegna', persona, squadra }); };
+  mette('a', 'antipasti'); mette('b', 'antipasti'); mette('c', 'primo'); mette('d', 'secondo');
+  assert.throws(() => applica(s, { tipo: 'cena.avvia' }), /Dolce/);
+  assert.throws(() => votaCena(s, 'a', {}), /chiusa/);
+  mette('e', 'dolce'); // f non ha cucinato
+  s = applica(s, { tipo: 'cena.avvia' });
+  assert.throws(() => applica(s, { tipo: 'cena.assegna', persona: 'a', squadra: 'dolce' }));
+  assert.throws(() => applica(s, { tipo: 'cena.chiudi' }), /Nessuno/);
+
+  assert.deepEqual(schedaCena(s, 'a').piatti.map((q) => q.id), ['primo', 'secondo', 'dolce']);
+  assert.equal(schedaCena(s, 'f').piatti.length, 4);
+  for (const v of [{}, { primo: 6, secondo: 1, dolce: 1 }, { primo: 1.5, secondo: 1, dolce: 1 }, { primo: '3', secondo: 1, dolce: 1 }]) assert.throws(() => votaCena(s, 'a', v));
+
+  const v = (id, antipasti, primo, secondo, dolce) => { s = votaCena(s, id, { antipasti, primo, secondo, dolce }); };
+  // Antipasti: 4 votanti a 4 (somma 16, media 4). Primo: 5 a 3,6 (somma 18): vince la media.
+  v('a', 5, 4, 0, 1); v('b', 5, 4, 0, 1); v('c', 4, 5, 0, 1); v('d', 4, 4, 5, 1); v('e', 4, 3, 0, 5); v('f', 4, 3, 0, 1);
+  assert.equal(s.voti.a.antipasti, undefined); // il voto a sé stessi non viene salvato
+  assert.ok(chi.every((id) => haVotato(s, id)));
+  assert.deepEqual(pubblico(s).cena.votanti, chi);
+  assert.equal('voti' in pubblico(s), false);
+
+  const chiusa = applica(s, { tipo: 'cena.chiudi' }, 1);
+  assert.deepEqual(chiusa.cena.risultati.map((r) => [r.id, r.media, r.voti, r.posto, r.punti]), [['antipasti', 4, 4, 1, 5], ['primo', 3.6, 5, 2, 3], ['dolce', 1, 5, 3, 2], ['secondo', 0, 5, 4, 1]]);
+  const tot = Object.fromEntries(classifica(chiusa).map((r) => [r.id, r.totale]));
+  assert.deepEqual(tot, { a: 5, b: 5, c: 3, e: 2, d: 1, f: 0 });
+  assert.equal(applica(chiusa, { tipo: 'cena.chiudi' }), chiusa); // due tocchi non valgono doppio
+  assert.throws(() => votaCena(chiusa, 'a', { primo: 0, secondo: 0, dolce: 0 }), /chiusa/);
+
+  const riaperta = applica(chiusa, { tipo: 'cena.riapri' });
+  assert.equal(riaperta.movimenti.length, 0);
+  assert.equal(applica(riaperta, { tipo: 'cena.chiudi' }, 1).movimenti.length, 5);
+
+  // Chi cambia squadra a votazione fermata: il voto al proprio piatto non conta più.
+  let f = applica(applica(s, { tipo: 'cena.ferma' }), { tipo: 'cena.assegna', persona: 'f', squadra: 'secondo' });
+  f = applica(applica(f, { tipo: 'cena.avvia' }), { tipo: 'cena.chiudi' }, 1);
+  assert.equal(f.cena.risultati.find((r) => r.id === 'secondo').voti, 4);
+
+  const senzaA = applica(s, { tipo: 'persona.togli', id: 'a' });
+  assert.equal(senzaA.voti.a ?? senzaA.cena.membri.a, undefined);
+  const tolta = applica(chiusa, { tipo: 'gioco.togli', id: 'cena' });
+  assert.deepEqual([tolta.cena, tolta.voti, tolta.movimenti.length], [undefined, undefined, 0]);
+  const zero = applica(chiusa, { tipo: 'punti.azzera' });
+  assert.deepEqual([zero.cena.fase, zero.cena.membri.a, zero.voti], ['squadre', 'antipasti', {}]);
+});
+
+test('gara di cucina: pari merito', async () => {
+  const { votaCena } = await import('../public/torneo.js');
+  const squadre = { a: 'antipasti', b: 'primo', c: 'secondo', d: 'dolce' };
+  let s = applica(statoVuoto(), { tipo: 'cena.crea' });
+  for (const [id, squadra] of Object.entries(squadre)) s = applica(applica(s, { tipo: 'persona.aggiungi', id, nome: id }), { tipo: 'cena.assegna', persona: id, squadra });
+  s = applica(s, { tipo: 'cena.avvia' });
+  for (const id of 'abcd') s = votaCena(s, id, { antipasti: 4, primo: 4, secondo: 2, dolce: 1 });
+  assert.deepEqual(applica(s, { tipo: 'cena.chiudi' }).cena.risultati.map((r) => r.punti), [5, 5, 2, 1]);
+});

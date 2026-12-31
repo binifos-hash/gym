@@ -42,11 +42,11 @@ async function scrivi(stato, etag) {
 
 export const leggi = async () => (await leggiVersione()).stato;
 
-// In locale le scritture vanno in fila; online ci pensa l'etag.
+// Le scritture di questo processo vanno in fila; tra processi diversi, online,
+// decide l'etag.
 let fila = Promise.resolve();
 
 export function aggiorna(modifica) {
-  if (!locale()) return aggiornaConVersione(modifica);
   const turno = fila.then(() => aggiornaConVersione(modifica));
   fila = turno.catch(() => {});
   return turno;
@@ -65,8 +65,9 @@ async function aggiornaConVersione(modifica) {
     } catch (err) {
       const conflitto = err instanceof BlobPreconditionFailedError
         || (etag === null && /already exists/i.test(err.message));
-      if (!conflitto || tentativo >= 5) throw err;
-      await new Promise((r) => setTimeout(r, 80 * (tentativo + 1) + Math.random() * 120));
+      if (!conflitto || tentativo >= 20) throw err;
+      // Quando si vota arrivano tutti insieme: attese a caso, così si sparpagliano.
+      await new Promise((r) => setTimeout(r, 40 + Math.random() * 350));
     }
   }
 }

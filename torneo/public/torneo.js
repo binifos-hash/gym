@@ -58,9 +58,69 @@ export function avatarValido(a) {
   return pulito;
 }
 
+// ── Gara di cucina ────────────────────────────
+// Un gioco speciale: quattro squadre, una portata a testa, votano gli invitati
+// dal telefono. Vive in stato.cena; i voti stanno in stato.voti, che non esce
+// mai dal server. I punti finali sono movimenti normali, quindi annullabili.
+export const CENA = 'cena';
+export const SQUADRE = [
+  { id: 'antipasti', nome: 'Antipasti' },
+  { id: 'primo', nome: 'Primo' },
+  { id: 'secondo', nome: 'Secondo' },
+  { id: 'dolce', nome: 'Dolce' },
+];
+const cenaVuota = () => ({ fase: 'squadre', membri: {} });
+const movimentoCena = (persona) => `cena-${persona}`;
+const senzaPuntiCena = (s) => s.movimenti.filter((m) => m.id !== movimentoCena(m.persona));
+
+export const daVotare = (stato, id) => SQUADRE.filter((q) => stato.cena.membri[id] !== q.id);
+export const haVotato = (stato, id) => daVotare(stato, id).every((q) => Number.isInteger(stato.voti?.[id]?.[q.id]));
+
+function cenaIn(s, ...fasi) {
+  if (!s.cena) throw new ErroreTorneo('La gara di cucina non è tra i giochi.');
+  if (!fasi.includes(s.cena.fase)) throw new ErroreTorneo('La gara di cucina è già andata avanti. Ricarica la pagina.');
+  return s.cena;
+}
+
+export function votaCena(s, id, voti) {
+  if (s.cena?.fase !== 'voto') throw new ErroreTorneo('La votazione è chiusa.');
+  if (!s.persone.some((p) => p.id === id)) throw new ErroreTorneo('Non sei più nel torneo. Registrati di nuovo.');
+  const puliti = {};
+  for (const q of daVotare(s, id)) {
+    const v = voti?.[q.id];
+    if (!Number.isInteger(v) || v < 0 || v > 5) throw new ErroreTorneo(`Manca il voto per ${q.nome}.`);
+    puliti[q.id] = v;
+  }
+  return { ...s, voti: { ...s.voti, [id]: puliti } };
+}
+
+// Conta la media e non la somma: chi ha cucinato non si vota, quindi una
+// squadra numerosa riceve meno voti di una piccola.
+export function risultatiCena(s) {
+  const valori = s.giochi.find((g) => g.id === CENA).valori;
+  const righe = SQUADRE.map((q) => {
+    const voti = s.persone
+      .filter((p) => s.cena.membri[p.id] !== q.id)
+      .map((p) => s.voti?.[p.id]?.[q.id])
+      .filter(Number.isInteger);
+    if (!voti.length) throw new ErroreTorneo(`Nessuno ha ancora votato per ${q.nome}.`);
+    return { id: q.id, media: voti.reduce((a, b) => a + b, 0) / voti.length, voti: voti.length };
+  });
+  righe.sort((a, b) => b.media - a.media);
+  righe.forEach((r, i) => {
+    r.posto = i && righe[i - 1].media === r.media ? righe[i - 1].posto : i + 1;
+    r.punti = valori[r.posto - 1] || 0;
+  });
+  return righe;
+}
+
 function senzaAccesso(s, id) {
-  const { [id]: _, ...accessi } = s.accessi || {};
-  return accessi;
+  return senza(s.accessi, id);
+}
+
+function senza(oggetto, chiave) {
+  const { [chiave]: _, ...resto } = oggetto || {};
+  return resto;
 }
 
 function trova(lista, id, messaggio) {
@@ -95,6 +155,10 @@ const operazioni = {
       accessi: senzaAccesso(s, o.id),
       persone: s.persone.filter((p) => p.id !== o.id),
       movimenti: s.movimenti.filter((m) => m.persona !== o.id),
+      ...(s.cena ? {
+        cena: { ...s.cena, membri: senza(s.cena.membri, o.id) },
+        voti: senza(s.voti, o.id),
+      } : {}),
     };
   },
   // PIN dimenticato: chi si registra di nuovo con questo nome ritrova i suoi punti.
@@ -122,8 +186,9 @@ const operazioni = {
     return { ...s, giochi: s.giochi.map((g) => (g.id === o.id ? { ...g, nome, valori } : g)) };
   },
   'gioco.togli'(s, o) {
+    const { cena, voti, ...base } = s;
     return {
-      ...s,
+      ...(o.id === CENA ? base : s),
       giochi: s.giochi.filter((g) => g.id !== o.id),
       movimenti: s.movimenti.filter((m) => m.gioco !== o.id),
     };
@@ -137,11 +202,49 @@ const operazioni = {
     const m = { id, persona: o.persona, gioco: o.gioco, punti: puntiValidi(o.punti), ora };
     return { ...s, movimenti: [...s.movimenti, m] };
   },
+  'cena.crea'(s, o) {
+    if (s.cena) return s;
+    const gioco = { tipo: 'gioco.aggiungi', id: CENA, nome: o.nome ?? 'Gara di cucina', valori: [5, 3, 2, 1] };
+    return { ...operazioni['gioco.aggiungi'](s, gioco), cena: cenaVuota(), voti: {} };
+  },
+  'cena.assegna'(s, o) {
+    const cena = cenaIn(s, 'squadre');
+    trova(s.persone, o.persona, PERSONA);
+    const membri = senza(cena.membri, o.persona);
+    if (o.squadra != null) membri[o.persona] = trova(SQUADRE, o.squadra, 'Squadra sconosciuta.').id;
+    return { ...s, cena: { ...cena, membri } };
+  },
+  'cena.avvia'(s) {
+    const cena = cenaIn(s, 'squadre');
+    const presenti = new Set(Object.values(cena.membri));
+    const vuota = SQUADRE.find((q) => !presenti.has(q.id));
+    if (vuota) throw new ErroreTorneo(`Nella squadra ${vuota.nome} non c'è ancora nessuno.`);
+    return { ...s, cena: { ...cena, fase: 'voto' } };
+  },
+  // Per correggere le squadre a votazione aperta: i voti già dati restano.
+  'cena.ferma'(s) {
+    return { ...s, cena: { ...cenaIn(s, 'voto'), fase: 'squadre' } };
+  },
+  'cena.chiudi'(s, o, ora) {
+    if (s.cena?.fase === 'chiusa') return s;
+    const cena = cenaIn(s, 'voto');
+    const risultati = risultatiCena(s);
+    const nuovi = s.persone.flatMap((p) => {
+      const punti = risultati.find((r) => r.id === cena.membri[p.id])?.punti;
+      return punti ? [{ id: movimentoCena(p.id), persona: p.id, gioco: CENA, punti, ora }] : [];
+    });
+    return { ...s, cena: { ...cena, fase: 'chiusa', risultati }, movimenti: [...senzaPuntiCena(s), ...nuovi] };
+  },
+  'cena.riapri'(s) {
+    const { risultati, ...cena } = cenaIn(s, 'chiusa');
+    return { ...s, cena: { ...cena, fase: 'voto' }, movimenti: senzaPuntiCena(s) };
+  },
   'punti.annulla'(s, o) {
     return { ...s, movimenti: s.movimenti.filter((m) => m.id !== o.id) };
   },
   'punti.azzera'(s) {
-    return { ...s, movimenti: [] };
+    const cena = s.cena && { cena: { ...cenaVuota(), membri: s.cena.membri }, voti: {} };
+    return { ...s, movimenti: [], ...cena };
   },
   'torneo.svuota': () => statoVuoto(),
 };

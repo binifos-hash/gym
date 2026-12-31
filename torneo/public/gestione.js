@@ -1,4 +1,6 @@
-import { applica, classifica, ErroreTorneo, statoVuoto } from './torneo.js';
+import {
+  applica, CENA, classifica, ErroreTorneo, SQUADRE, statoVuoto,
+} from './torneo.js';
 import { conSegno, el, faccia, numero, orario } from './comune.js';
 import {
   anima, bolla, MOLLA, salta, scivola, sincronizza,
@@ -50,6 +52,24 @@ function esegui(...ops) {
   ricalcola();
   setTimeout(invia, 400);
   return true;
+}
+
+// Per ciò che solo il server può calcolare (i voti non arrivano mai qui).
+async function subito(op) {
+  if (inviando || inAttesa.length) return avvisa('Aspetta un attimo, sto ancora salvando.');
+  inviando = true;
+  try {
+    const r = await chiama('modifica', 'POST', { operazioni: [op] });
+    salvato = r.stato;
+    ricalcola();
+    if (r.errori.length) avvisa(r.errori[0]);
+  } catch (err) {
+    if (err.codice === 401) mostraAccesso('Accesso scaduto. Rientra e riprova.');
+    else avvisa('Non riuscito, controlla la connessione e riprova.');
+  } finally {
+    inviando = false;
+    invia();
+  }
 }
 
 async function invia() {
@@ -108,7 +128,7 @@ function finestra(titolo, contenuto, conferma, azione, pericolo) {
     onsubmit: (e) => {
       e.preventDefault();
       try {
-        const ops = [azione(new FormData(e.target))].flat();
+        const ops = [azione(new FormData(e.target))].flat().filter(Boolean);
         ops.reduce((s, op) => applica(s, op), stato);
         d.close();
         esegui(...ops);
@@ -166,20 +186,75 @@ function disegnaPunti() {
   if (!stato.giochi.some((g) => g.id === gioco)) gioco = stato.giochi[0].id;
   const g = stato.giochi.find((x) => x.id === gioco);
   const righe = new Map(classifica(stato).map((r) => [r.id, r]));
+  const cucina = g.id === CENA && stato.cena;
   // Ordine fisso di iscrizione: i tasti non si spostano sotto il dito.
   mostra(dove, [
     el('h2', {}, 'A che gioco state giocando?'),
     el('div', { class: 'scelta' }, ...stato.giochi.map((x) => el('button', { 'aria-pressed': String(x.id === gioco), onclick: () => { gioco = x.id; disegna(); } }, x.nome))),
-    ...stato.persone.map((p, i) => {
+    ...(cucina ? sezioneCena(cucina) : stato.persone.map((p, i) => {
       const r = righe.get(p.id);
       return el('div', { class: 'voce', 'data-id': p.id },
         el('div', { class: 'capo' }, faccia(p, i), el('div', {}, el('b', { class: 'taglia' }, p.nome), el('span', { class: 'nota' }, `${numero(r.perGioco[gioco] || 0)} qui, ${numero(r.totale)} in tutto`))),
         el('div', { class: 'tasti' },
           ...g.valori.map((v) => el('button', { class: 'bottone', 'aria-label': `${conSegno(v)} a ${p.nome}`, onclick: (e) => assegna(p, v, e.currentTarget) }, conSegno(v))),
           el('button', { class: 'bottone altro', 'aria-label': `Altri punti a ${p.nome}`, onclick: () => altriPunti(p) }, 'Altro')));
-    }),
+    })),
   ]);
 }
+
+// ── Gara di cucina ────────────────────────────
+const media = (n) => n.toLocaleString('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 2 });
+
+function sezioneCena(cena) {
+  const inSquadra = (q) => stato.persone.filter((p) => cena.membri[p.id] === q.id);
+  if (cena.fase === 'squadre') {
+    return [
+      el('div', { class: 'modulo cena' },
+        el('p', {}, 'Tocca la portata che ha cucinato ognuno. Chi non ha cucinato lascialo senza: può votare tutti i piatti.'),
+        el('div', { class: 'conti' }, ...SQUADRE.map((q) => el('span', {}, el('b', {}, String(inSquadra(q).length)), q.nome))),
+        el('button', { class: 'bottone forte largo', onclick: () => esegui({ tipo: 'cena.avvia' }) }, 'Fai partire la votazione')),
+      ...stato.persone.map((p, i) => el('div', { class: 'voce', 'data-id': p.id },
+        el('div', { class: 'capo' }, faccia(p, i), el('div', {}, el('b', { class: 'taglia' }, p.nome), el('span', { class: 'nota' }, p.registrato ? 'Può votare dal telefono' : 'Per votare deve registrarsi con il QR'))),
+        el('div', { class: 'portate', role: 'group', 'aria-label': `Squadra di ${p.nome}` }, ...SQUADRE.map((q) => {
+          const suo = cena.membri[p.id] === q.id;
+          return el('button', { 'aria-pressed': String(suo), 'aria-label': `${p.nome}: ${q.nome}`, onclick: () => esegui({ tipo: 'cena.assegna', persona: p.id, squadra: suo ? null : q.id }) }, q.nome);
+        })))),
+    ];
+  }
+  if (cena.fase === 'voto') {
+    const votanti = new Set(cena.votanti);
+    const mancano = stato.persone.filter((p) => !votanti.has(p.id));
+    return [
+      el('div', { class: 'modulo cena' },
+        el('p', { class: 'grosso' }, `${votanti.size} su ${stato.persone.length}`),
+        el('p', { class: 'centro' }, mancano.length ? 'hanno votato. Il numero si aggiorna da solo.' : 'Hanno votato tutti!'),
+        el('button', { class: 'bottone forte largo', onclick: () => finestra('Chiudere la votazione?', [
+          el('p', {}, mancano.length ? `Non hanno ancora votato: ${mancano.map((p) => p.nome).join(', ')}.` : 'Hanno votato tutti.'),
+          el('p', {}, 'Il sito calcola la classifica e assegna subito i punti alle squadre.'),
+        ], 'Chiudi e assegna', () => { subito({ tipo: 'cena.chiudi' }); return null; }) }, 'Chiudi e assegna i punti'),
+        el('button', { class: 'bottone', onclick: () => esegui({ tipo: 'cena.ferma' }) }, 'Torna alle squadre')),
+      ...mancano.map((p) => el('div', { class: 'riga', 'data-id': p.id }, faccia(p, stato.persone.indexOf(p)),
+        el('div', { class: 'chi' }, el('b', {}, p.nome), el('div', { class: 'nota' }, p.registrato ? 'Deve ancora votare' : 'Non registrato: deve inquadrare il QR')))),
+    ];
+  }
+  return [
+    el('div', { class: 'modulo cena' },
+      el('p', {}, 'Votazione chiusa, i punti sono in classifica.'),
+      el('button', { class: 'bottone', onclick: () => finestra('Riaprire la votazione?', [el('p', {}, 'I punti della cena vengono tolti finché non la chiudi di nuovo. I voti già dati restano.')], 'Riapri', () => ({ tipo: 'cena.riapri' })) }, 'Riapri la votazione')),
+    ...cena.risultati.map((r) => {
+      const q = SQUADRE.find((x) => x.id === r.id);
+      return el('div', { class: 'riga', 'data-id': `squadra-${r.id}` },
+        el('b', { class: 'grosso' }, `${r.posto}º`),
+        el('div', { class: 'chi' }, el('b', {}, q.nome), el('div', { class: 'nota' }, `${inSquadra(q).map((p) => p.nome).join(', ')}. Media ${media(r.media)} su ${r.voti} ${r.voti === 1 ? 'voto' : 'voti'}`)),
+        el('b', { class: 'grosso' }, conSegno(r.punti)));
+    }),
+  ];
+}
+
+// Mentre si vota, il conto si aggiorna da solo.
+setInterval(() => {
+  if (!document.hidden && !$('pannello').hidden && scheda === 'punti' && gioco === CENA && stato.cena?.fase === 'voto') ricarica().catch(() => {});
+}, 5000);
 
 // ── Persone, giochi, storico ──────────────────
 function modificaPersona(p) {
@@ -203,6 +278,7 @@ function disegnaPersone() {
 }
 
 function disegnaGiochi() {
+  $('nuovaCena').hidden = Boolean(stato.cena);
   mostra($('elencoGiochi'), stato.giochi.map((g) => el('div', { class: 'riga', 'data-id': g.id },
     el('div', { class: 'chi' }, el('b', {}, g.nome), el('div', { class: 'nota num' }, g.valori.map(conSegno).join('  '))),
     el('button', { class: 'bottone', 'aria-label': `Modifica ${g.nome}`, onclick: () => finestra('Modifica gioco', [
@@ -254,6 +330,7 @@ function disegna() {
 }
 $('schede').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) apri(b.getAttribute('aria-controls')); });
 
+$('nuovaCena').addEventListener('click', () => esegui({ tipo: 'cena.crea' }));
 $('modPersona').addEventListener('submit', (e) => {
   e.preventDefault();
   const nomi = e.target.nome.value.split(/[,;\n]/).map((n) => n.trim()).filter(Boolean);
